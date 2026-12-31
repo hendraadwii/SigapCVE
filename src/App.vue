@@ -9,8 +9,7 @@ import Picker from './Picker.vue'
 import Project from './Project.vue'
 import Report from './Report.vue'
 import Versi from './Versi.vue'
-import { ago, fix, grade, shortDate, time } from './cve.js'
-import { urgency } from './prompt.js'
+import { ago, fix, grade, shortDate, skorTertinggi, time } from './cve.js'
 import { buildShare, whatsapp } from './share.js'
 import { tech } from './tech.js'
 import { baca, daftarProduk, periksa } from './versi.js'
@@ -170,7 +169,9 @@ const verdict = computed(() => {
 })
 
 const report = ref(null)
-const rows = computed(() => [...shown.value].sort(urgency).map((c) => [
+const MAX_REPORT = 10
+const ranked = computed(() => [...shown.value].sort(skorTertinggi))
+const rows = computed(() => ranked.value.map((c) => [
   c.id, [c.judul, c.attack && 'Sudah dipakai menyerang', c.hasil === 'cek' && 'Perlu dicek manual'].filter(Boolean).join('. '), grade(c), fix(c)
 ]))
 
@@ -239,6 +240,6 @@ onMounted(() => {
     </footer>
   </div>
 
-  <Report v-if="shown.length" ref="report" :judul="mine || label" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Nomor', 'Masalah', 'Skor', 'Perbaikan']" :baris="rows" :maks="10" sumber="NVD, CISA KEV, dan FIRST EPSS" />
+  <Report v-if="shown.length" ref="report" :judul="mine || label" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Nomor', 'Masalah', 'Skor', 'Perbaikan']" :baris="rows" :maks="MAX_REPORT" :terlewat="ranked.slice(MAX_REPORT).filter((c) => c.attack).length" sumber="NVD, CISA KEV, dan FIRST EPSS" />
   <AskAi :label="label" :items="ask" :total="ask?.length" :mine="mine" @close="ask = null" />
 </template>

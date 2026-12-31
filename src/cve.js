@@ -33,4 +33,8 @@ export function rentang(versi) {
   return [...bagian.filter((b) => /\s/.test(b)), satuan.join(', ')].filter(Boolean)
 }
 
+// Untuk laporan cetak: skor tertinggi dulu. Yang belum punya angka memakai batas bawah tingkatnya.
+const angka = (c) => c.score ?? { Kritis: 9, Tinggi: 7, Sedang: 4, Rendah: 0.1 }[c.severity] ?? 0
+export const skorTertinggi = (a, b) => angka(b) - angka(a) || Boolean(b.attack) - Boolean(a.attack) || (b.epss ?? 0) - (a.epss ?? 0)
+
 export const grade = (c) => `${c.severity}${c.score === null ? '' : ` ${c.score.toFixed(1).replace('.', ',')}`}`

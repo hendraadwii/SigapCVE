@@ -8,6 +8,7 @@ import List from './List.vue'
 import Report from './Report.vue'
 import Score from './Score.vue'
 import { bacaFile, CONTOH, MAX_PAKET } from './paket.js'
+import { skorTertinggi } from './cve.js'
 import { buildProjectPrompt, urgency } from './prompt.js'
 import { salin } from './salin.js'
 import { buildProjectShare, whatsapp } from './share.js'
@@ -75,7 +76,9 @@ const note = computed(() => [
 ].filter(Boolean).join('. '))
 const catatan = computed(() => note.value || `Semua ${hasil.value.total} library di ${file.value.file} sudah diperiksa`)
 const share = computed(() => whatsapp(buildProjectShare({ verdict: verdict.value, library: library.value })))
-const baris = computed(() => library.value.map((l) => [l.nama, l.versi, l.target ?? 'belum ada', `${l.celah.length}`, l.attack ? `${l.severity}, sudah diserang` : l.severity]))
+const MAX_REPORT = 28
+const ranked = computed(() => [...library.value].sort(skorTertinggi))
+const baris = computed(() => ranked.value.map((l) => [l.nama, l.versi, l.target ?? 'belum ada', `${l.celah.length}`, l.attack ? `${l.severity}, sudah diserang` : l.severity]))
 async function salinAi() {
   tersalin.value = await salin(buildProjectPrompt({ file: file.value.file, eko: file.value.eko, library: library.value }))
 }
@@ -116,5 +119,5 @@ async function salinAi() {
       <template #detail="{ c }"><Library :key="c.id" :c="c" :eko="file.eko" /></template>
     </List>
   </main>
-  <Report v-if="hasil" ref="laporan" :judul="`Proyek (${file.file})`" :kesimpulan="verdict" :catatan="catatan" :kolom="['Library', 'Versi sekarang', 'Perbarui ke', 'Celah', 'Tingkat']" :baris="baris" :maks="28" sumber="OSV.dev, CISA KEV, dan FIRST EPSS" />
+  <Report v-if="hasil" ref="laporan" :judul="`Proyek (${file.file})`" :kesimpulan="verdict" :catatan="catatan" :kolom="['Library', 'Versi sekarang', 'Perbarui ke', 'Celah', 'Tingkat']" :baris="baris" :maks="MAX_REPORT" :terlewat="ranked.slice(MAX_REPORT).filter((l) => l.attack).length" sumber="OSV.dev, CISA KEV, dan FIRST EPSS" />
 </template>

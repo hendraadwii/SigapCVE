@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { attackedIn, cleanTerm, enrich, latestAttacked, markRelevance, parseCve } from './lib.js'
-import { rentang } from '../src/cve.js'
+import { rentang, skorTertinggi } from '../src/cve.js'
 import { bacaProduk, bacaVektor, bacaVersi, ringkas } from './ringkas.js'
 
 test('cleanTerm menerima nama stack dan menolak input aneh', () => {
@@ -100,4 +100,10 @@ test('rentang: satu baris per rentang, versi satuan digabung', () => {
   assert.deepEqual(rentang('3.0, 4.x, 5.0.x, dan 5.2'), ['3.0, 4.x, 5.0.x, 5.2'])
   assert.deepEqual(rentang('sampai 7.23.6 dan 7.24.0 sampai 7.24.5'), ['sampai 7.23.6', '7.24.0 sampai 7.24.5'])
   assert.deepEqual(rentang('60 versi, antara lain 7.1, 7.2, dan 7.3'), ['60 versi, antara lain 7.1, 7.2, dan 7.3'])
+})
+
+test('laporan cetak: skor tertinggi dulu, seri didahulukan yang sudah diserang', () => {
+  const c = (id, score, severity, attack = false) => ({ id, score, severity, attack, epss: null })
+  const urut = [c('A', 2.7, 'Rendah', true), c('B', 9.8, 'Kritis'), c('C', null, 'Kritis'), c('D', 9.8, 'Kritis', true), c('E', null, 'Belum dinilai'), c('F', 8.8, 'Tinggi')].sort(skorTertinggi)
+  assert.equal(urut.map((x) => x.id).join(''), 'DBCFAE')
 })

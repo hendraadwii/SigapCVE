@@ -2,7 +2,7 @@
 <script setup>
 import { computed } from 'vue'
 
-const props = defineProps({ judul: String, kesimpulan: String, catatan: String, kolom: Array, baris: Array, maks: Number, sumber: String })
+const props = defineProps({ judul: String, kesimpulan: String, catatan: String, kolom: Array, baris: Array, maks: Number, terlewat: Number, sumber: String })
 const tampil = computed(() => props.baris.slice(0, props.maks))
 const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -28,7 +28,8 @@ defineExpose({ cetak })
         <thead><tr><th v-for="k in kolom" :key="k">{{ k }}</th></tr></thead>
         <tbody><tr v-for="(b, i) in tampil" :key="i"><td v-for="(isi, n) in b" :key="n">{{ isi }}</td></tr></tbody>
       </table>
-      <p v-if="baris.length > maks">Ditampilkan {{ maks }} yang paling mendesak dari {{ baris.length }}.</p>
+      <p v-if="baris.length > maks">Ditampilkan {{ maks }} dengan skor tertinggi dari {{ baris.length }}.</p>
+      <p v-if="terlewat">Di luar daftar ini, {{ terlewat }} lainnya juga sudah dipakai menyerang walau skornya lebih rendah.</p>
       <p>Dibuat dengan SigapCVE. Sumber: {{ sumber }}. Cocokkan lagi dengan pengumuman resmi vendor sebelum bertindak.</p>
     </section>
   </Teleport>
