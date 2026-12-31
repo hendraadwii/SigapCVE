@@ -1,7 +1,7 @@
 // Menilai apakah satu versi terdampak sebuah CVE. Kalau datanya meragukan, jawabannya "cek", bukan tebakan.
 
 const PRA = new Set(['alpha', 'beta', 'rc', 'dev', 'pre', 'preview', 'canary', 'next', 'nightly', 'snapshot', 'a', 'b'])
-const KATA = new Set([...PRA, 'patch', 'hotfix', 'update', 'sp', 'cu', 'build', 'final', 'release', 'lts'])
+const KATA = new Set([...PRA, 'patch', 'hotfix', 'update', 'sp', 'cu', 'build', 'final', 'release', 'lts', 'post'])
 
 // "v7.24.x" menjadi { bagian: [7, 24], seri: true }. null kalau bukan nomor versi yang bisa dibandingkan.
 export function baca(teks) {
@@ -16,7 +16,7 @@ export function baca(teks) {
 
 // Urutan: 1.0-beta < 1.0 < 1.0 patch 1. Bagian yang tidak ditulis dianggap 0.
 const bobot = (x) => typeof x === 'number' ? [2, x] : PRA.has(x) ? [0, x] : [1, x]
-function banding(a, b) {
+function bandingBagian(a, b) {
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const x = a[i], y = b[i]
     if (x === undefined || y === undefined) {
@@ -31,6 +31,9 @@ function banding(a, b) {
   }
   return 0
 }
+// Untuk mengurutkan dua nomor versi. Yang tidak terbaca dianggap paling rendah.
+export const banding = (a, b) => bandingBagian(baca(a)?.bagian ?? [], baca(b)?.bagian ?? [])
+
 const awalan = (v, seri) => seri.length <= v.length && seri.every((x, i) => x === v[i])
 
 // Satu baris data NVD menjadi [status, dari, operator, sampai]. null untuk commit git, yang bukan nomor versi.
@@ -62,12 +65,12 @@ function termasuk(v, [, dari, op, sampai]) {
   if (op === '=') {
     if (!dari) return null
     if (a.seri) return awalan(v, a.bagian)
-    if (banding(v, a.bagian) === 0) return true
+    if (bandingBagian(v, a.bagian) === 0) return true
     return a.bagian.length < 3 && awalan(v, a.bagian) ? null : false
   }
-  if (dari && banding(v, a.bagian) < 0) return false
+  if (dari && bandingBagian(v, a.bagian) < 0) return false
   if (op === '*') return true
-  const c = banding(v, b.bagian)
+  const c = bandingBagian(v, b.bagian)
   if (b.seri) return c < 0 || awalan(v, b.bagian)
   if (op === '<') return c < 0
   if (c <= 0) return true
