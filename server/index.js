@@ -1,0 +1,53 @@
+import { createServer } from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { extname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { gzipSync } from 'node:zlib'
+import { cleanTerm } from './lib.js'
+import { latest, search } from './sources.js'
+import { startAlerts } from './telegram.js'
+
+const DIST = fileURLToPath(new URL('../dist', import.meta.url))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
+const PORT = Number(process.env.PORT) || 3000
+const HOST = process.env.HOST || '127.0.0.1'
+
+function json(res, status, body) {
+  const zip = /\bgzip\b/.test(res.req.headers['accept-encoding'] ?? '')
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...(zip && { 'Content-Encoding': 'gzip' }) })
+  res.end(zip ? gzipSync(JSON.stringify(body)) : JSON.stringify(body))
+}
+
+createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost')
+
+  if (url.pathname === '/api/cves') {
+    const term = cleanTerm(url.searchParams.get('q'))
+    if (!term) return json(res, 400, { error: 'Nama stack harus 2-40 karakter (huruf, angka, spasi, . + # _ -)' })
+    try {
+      return json(res, 200, await search(term))
+    } catch (err) {
+      console.error(err.message)
+      return json(res, 502, { error: err.message.includes('429') ? 'NVD sedang membatasi permintaan. Tunggu sekitar 30 detik, lalu coba lagi.' : 'NVD tidak bisa dihubungi. Coba lagi sebentar.' })
+    }
+  }
+
+  if (url.pathname === '/api/diserang') {
+    return json(res, 200, await latest().catch((err) => { console.error(err.message); return [] }))
+  }
+
+  // File statis hasil build Vue
+  const file = resolve(DIST, '.' + (url.pathname === '/' ? '/index.html' : url.pathname))
+  if (!file.startsWith(DIST + sep)) return json(res, 404, { error: 'Tidak ditemukan' })
+  try {
+    const body = await readFile(file)
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' })
+    res.end(body)
+  } catch {
+    json(res, 404, { error: 'Tidak ditemukan' })
+  }
+}).listen(PORT, HOST, () => {
+  latest().catch(() => {}) // disiapkan lebih dulu supaya halaman awal langsung terisi
+  console.log(`SigapCVE jalan di http://${HOST}:${PORT}`)
+  console.log(startAlerts() ? 'Peringatan Telegram aktif' : 'Peringatan Telegram mati (.env belum diisi)')
+})
