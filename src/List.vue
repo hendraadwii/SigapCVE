@@ -8,7 +8,7 @@ import Score from './Score.vue'
 import { ago, time } from './cve.js'
 import { priority } from './prompt.js'
 
-const props = defineProps({ items: Array, label: String })
+const props = defineProps({ items: Array, label: String, urut: Boolean }) // urut: pertahankan urutan yang diberikan
 const emit = defineEmits(['ask'])
 
 const GROUPS = [
@@ -30,7 +30,7 @@ const others = computed(() => props.items.length - about.value.length)
 const counts = computed(() => GROUPS.map((_, i) => about.value.filter((c) => priority(c) === i).length))
 const list = computed(() => (group.value === null && mentions.value ? props.items : about.value)
   .filter((c) => group.value === null || priority(c) === group.value)
-  .sort((a, b) => time(b.published) - time(a.published)))
+  .sort((a, b) => props.urut ? 0 : time(b.published) - time(a.published)))
 const size = 8
 const pages = computed(() => Math.max(1, Math.ceil(list.value.length / size)))
 const rows = computed(() => list.value.slice(page.value * size, (page.value + 1) * size))
@@ -75,7 +75,7 @@ onBeforeUnmount(() => media.removeEventListener('change', resize))
           <li v-for="c in rows" :key="c.id">
             <button :aria-pressed="c.id === shown?.id" @click="selected = c.id">
               <strong><i v-if="c.attack" class="dot" />{{ c.judul }}</strong>
-              <span><Score :c="c" /><b v-if="c.attack">Sudah dipakai menyerang</b><span>{{ ago(time(c.published)) }}</span><span v-if="!c.about">hanya menyebut {{ label }}</span><span v-if="c.hasil === 'cek'">Perlu dicek manual</span></span>
+              <span><slot name="info" :c="c"><Score :c="c" /><b v-if="c.attack">Sudah dipakai menyerang</b><span>{{ ago(time(c.published)) }}</span><span v-if="!c.about">hanya menyebut {{ label }}</span><span v-if="c.hasil === 'cek'">Perlu dicek manual</span></slot></span>
             </button>
           </li>
         </ul>
@@ -86,13 +86,13 @@ onBeforeUnmount(() => media.removeEventListener('change', resize))
         </div>
         <button v-if="others && group === null" class="link" @click="mentions = !mentions">{{ mentions ? 'Sembunyikan' : 'Tampilkan juga' }} {{ others }} yang hanya menyebut {{ label }}</button>
       </div>
-      <aside v-if="!narrow && shown" aria-label="Detail celah"><Detail :key="shown.id" :c="shown" @ask="(x) => emit('ask', x)" /></aside>
+      <aside v-if="!narrow && shown" aria-label="Detail celah"><slot name="detail" :c="shown"><Detail :key="shown.id" :c="shown" @ask="(x) => emit('ask', x)" /></slot></aside>
     </div>
 
     <dialog ref="sheet" class="sheet" aria-label="Detail celah" @close="selected = null" @click="$event.target === sheet && sheet.close()">
       <template v-if="narrow && picked">
         <button class="shut" autofocus aria-label="Tutup" @click="sheet.close()"><Icon name="x" /></button>
-        <Detail :c="picked" @ask="(x) => emit('ask', x)" />
+        <slot name="detail" :c="picked"><Detail :c="picked" @ask="(x) => emit('ask', x)" /></slot>
       </template>
     </dialog>
   </div>

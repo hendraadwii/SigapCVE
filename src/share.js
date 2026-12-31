@@ -10,4 +10,8 @@ export function buildShare({ label, versi = '', verdict, items, url }) {
   const link = url && !lokal(new URL(url).hostname) ? `Selengkapnya: ${url}` : ''
   return [`*${[label, versi].filter(Boolean).join(' ')}*: ${verdict}`, top.join('\n'), link].filter(Boolean).join('\n\n')
 }
+export function buildProjectShare({ verdict, library }) {
+  const top = library.slice(0, 5).map((l) => `- ${l.nama} ${l.versi}${l.target ? `, perbarui ke ${l.target}` : ', belum ada perbaikan'}${l.attack ? ' (sudah dipakai menyerang)' : ''}`)
+  return [`*Pemeriksaan proyek*: ${verdict}`, top.join('\n')].filter(Boolean).join('\n\n')
+}
 export const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
