@@ -4,6 +4,7 @@ import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { cleanTerm } from './lib.js'
+import { bersihkan, periksaProyek } from './proyek.js'
 import { latest, search } from './sources.js'
 import { startAlerts } from './telegram.js'
 
@@ -16,6 +17,16 @@ function json(res, status, body) {
   const zip = /\bgzip\b/.test(res.req.headers['accept-encoding'] ?? '')
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...(zip && { 'Content-Encoding': 'gzip' }) })
   res.end(zip ? gzipSync(JSON.stringify(body)) : JSON.stringify(body))
+}
+
+const MAX_BODY = 512 * 1024
+async function readJson(req) {
+  let text = ''
+  for await (const part of req) {
+    text += part
+    if (text.length > MAX_BODY) return null
+  }
+  try { return JSON.parse(text) } catch { return null }
 }
 
 createServer(async (req, res) => {
@@ -34,6 +45,17 @@ createServer(async (req, res) => {
 
   if (url.pathname === '/api/diserang') {
     return json(res, 200, await latest().catch((err) => { console.error(err.message); return [] }))
+  }
+
+  if (url.pathname === '/api/proyek') {
+    const proyek = req.method === 'POST' ? bersihkan(await readJson(req)) : null
+    if (!proyek) return json(res, 400, { error: 'Daftar library tidak bisa dibaca.' })
+    try {
+      return json(res, 200, await periksaProyek(proyek))
+    } catch (err) {
+      console.error(err.message)
+      return json(res, 502, { error: 'OSV.dev tidak bisa dihubungi. Coba lagi sebentar.' })
+    }
   }
 
   // File statis hasil build Vue

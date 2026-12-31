@@ -221,24 +221,29 @@ function bacaRentang(affected, teks) {
   return [...hasil]
 }
 
+// Penjelasan awam dari jenis celah dan vektor CVSS.
+export function jelaskan(cwes, teks, vector) {
+  const { judul, arti, istilah, nomor } = jenis(cwes, teks)
+  return { judul, arti, ...bacaVektor(vector), istilah: istilah && kapital(istilah) + (nomor ? `, CWE-${nomor}` : '') }
+}
+
 export function ringkas(cve, vector) {
   const teks = cve.descriptions?.find((d) => d.lang === 'en')?.value ?? ''
   const cwes = (cve.weaknesses ?? []).flatMap((w) => w.description)
     .map((d) => Number(/^CWE-(\d+)$/.exec(d.value)?.[1])).filter(Boolean)
-  const j = jenis(cwes, teks)
+  const j = jelaskan(cwes, teks, vector)
   const produk = bacaProduk(cve.affected, teks)
-  const { cara, akibat } = bacaVektor(vector)
   const lain = produk.length - 1
   return {
     judul: produk.length
       ? `${j.judul} di ${produk[0].nama}${lain ? ` dan ${lain} produk lain` : ''}`
       : j.judul,
     arti: j.arti,
-    cara,
-    akibat,
+    cara: j.cara,
+    akibat: j.akibat,
     produk: produk.slice(0, MAKS_PRODUK),
     rentang: bacaRentang(cve.affected, teks),
     produkLain: Math.max(0, produk.length - MAKS_PRODUK),
-    istilah: j.istilah && kapital(j.istilah) + (j.nomor ? `, CWE-${j.nomor}` : '')
+    istilah: j.istilah
   }
 }

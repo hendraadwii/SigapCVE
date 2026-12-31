@@ -17,13 +17,13 @@ const WINDOW = 31_000
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Sumber data kadang memutus koneksi atau membatasi permintaan, jadi coba lagi dua kali sebelum menyerah.
-async function getJson(url, headers = {}) {
+export async function getJson(url, { headers = {}, body } = {}) {
   const host = new URL(url).host
   for (let attempt = 0; ; attempt++) {
     let problem
     let wait = 2000 * 3 ** attempt
     try {
-      const res = await fetch(url, { headers, signal: AbortSignal.timeout(30_000) })
+      const res = await fetch(url, { ...(body && { method: 'POST', body: JSON.stringify(body) }), headers, signal: AbortSignal.timeout(30_000) })
       if (res.ok) return await res.json()
       problem = `HTTP ${res.status}`
       if (res.status === 429 || res.status === 403) wait = WINDOW // tunggu sampai jatahnya pulih
@@ -52,12 +52,12 @@ function nvd(params) {
     sent.push(Date.now())
   })
   queue = turn
-  return turn.then(() => getJson(`${NVD}?${params}`, key ? { apiKey: key } : {}))
+  return turn.then(() => getJson(`${NVD}?${params}`, { headers: key ? { apiKey: key } : {} }))
 }
 
 let kevCache = { at: 0, map: new Map() }
 let kevJob = null
-async function kevMap() {
+export async function kevMap() {
   if (Date.now() - kevCache.at < 6 * HOUR) return kevCache.map
   kevJob ??= getJson(KEV).then((data) => {
     kevCache = {
@@ -80,7 +80,7 @@ async function recentAttacks() {
 }
 export const latest = async () => latestAttacked(await recentAttacks(), CATALOG, 4)
 
-async function epssMap(ids) {
+export async function epssMap(ids) {
   const parts = []
   for (let i = 0; i < ids.length; i += 100) parts.push(ids.slice(i, i + 100))
   const pages = await Promise.all(parts.map((p) => getJson(`${EPSS}?cve=${p.join(',')}`)))
