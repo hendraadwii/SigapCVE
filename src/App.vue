@@ -1,0 +1,222 @@
+<script setup>
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import AskAi from './AskAi.vue'
+import Icon, { loadMoreIcons } from './Icon.vue'
+import List from './List.vue'
+import Logo from './Logo.vue'
+import Picker from './Picker.vue'
+import Versi from './Versi.vue'
+import { ago, shortDate, time } from './cve.js'
+import { buildShare, whatsapp } from './share.js'
+import { tech } from './tech.js'
+import { baca, daftarProduk, periksa } from './versi.js'
+
+const KEY = 'sigapcve.terakhir'
+const OFTEN = ['mikrotik', 'wordpress', 'laravel', 'windows server', 'nginx']
+const MAX_RECENT = 5
+
+const clean = (raw) => String(raw ?? '').trim().replace(/\s+/g, ' ').toLowerCase()
+const valid = (t) => t.length >= 2 && t.length <= 40
+
+function stored() {
+  try {
+    const list = JSON.parse(localStorage.getItem(KEY))
+    return Array.isArray(list) ? list.map(clean).filter(valid) : []
+  } catch {
+    return []
+  }
+}
+// Alamat seperti ?cek=mikrotik bisa dibagikan, dan tombol kembali di browser ikut berfungsi.
+function fromUrl() {
+  const term = clean(new URLSearchParams(location.search).get('cek'))
+  return valid(term) ? term : null
+}
+
+history.scrollRestoration = 'manual' // setiap halaman dibuka dari paling atas
+// Refresh selalu kembali ke halaman awal. Link yang dibagikan tetap langsung membuka hasilnya.
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') history.replaceState(null, '', location.pathname)
+
+const recent = ref(stored())
+const term = ref(fromUrl()) // null: halaman awal
+const data = ref(null)
+const attacked = ref([]) // teknologi yang paling baru dipakai menyerang, untuk halaman awal
+const ask = ref(null) // CVE yang akan disalin untuk AI
+const quick = computed(() => [...new Set([...recent.value, ...OFTEN])].slice(0, MAX_RECENT))
+const label = computed(() => term.value ? tech(term.value).label : '')
+
+// quiet: penyegaran berkala, data lama tetap tampil sampai yang baru datang.
+async function load(quiet = false) {
+  const asked = term.value
+  if (!asked) return
+  if (!quiet) data.value = null
+  let next
+  try {
+    const res = await fetch(`/api/cves?q=${encodeURIComponent(asked)}`)
+    next = await res.json().catch(() => null)
+    if (!next) throw new Error('Backend tidak menjawab. Pastikan "npm run api" sedang jalan.')
+  } catch (err) {
+    next = { error: err instanceof TypeError ? 'Server tidak bisa dihubungi.' : err.message }
+  }
+  // Pengguna bisa sudah pindah ke teknologi lain selama menunggu.
+  if (asked !== term.value || (quiet && next.error)) return
+  data.value = next
+}
+
+async function loadAttacked() {
+  try {
+    attacked.value = await (await fetch('/api/diserang')).json()
+    if (attacked.value.some((t) => !tech(t.term).popular)) loadMoreIcons()
+  } catch { /* bagian ini pelengkap, halaman tetap bisa dipakai tanpanya */ }
+}
+
+// Versi dan produk ikut di alamat, supaya hasilnya bisa dibagikan.
+function readVersion() {
+  const url = new URLSearchParams(location.search)
+  versi.value = (url.get('versi') ?? '').slice(0, 30)
+  chosen.value = url.get('produk') ?? ''
+}
+
+function show(next) {
+  if (next && !tech(next).popular) loadMoreIcons()
+  const change = () => {
+    term.value = next
+    readVersion()
+    scrollTo(0, 0)
+    load()
+    return nextTick()
+  }
+  // Bidang hitam membesar atau menyusut antar halaman. Browser lama langsung berpindah.
+  if (document.startViewTransition && !term.value !== !next) document.startViewTransition(change)
+  else change()
+}
+function pick(raw) {
+  const next = clean(raw)
+  if (!valid(next)) return
+  recent.value = [next, ...recent.value.filter((t) => t !== next)].slice(0, MAX_RECENT)
+  localStorage.setItem(KEY, JSON.stringify(recent.value))
+  if (next === term.value) return
+  history.pushState(null, '', `?cek=${encodeURIComponent(next)}`)
+  show(next)
+}
+function home() {
+  if (!term.value) return
+  history.pushState(null, '', location.pathname)
+  show(null)
+}
+
+const found = computed(() => (data.value?.items ?? []).filter((c) => c.about))
+
+// Cek versi: chosen kosong berarti produk yang paling sering muncul.
+const versi = ref('')
+const chosen = ref('')
+const options = computed(() => term.value ? daftarProduk(found.value, [term.value, label.value]) : [])
+const produk = computed({
+  get: () => options.value.includes(chosen.value) ? chosen.value : options.value[0] ?? '',
+  set: (name) => { chosen.value = name }
+})
+const checked = computed(() => baca(versi.value) && produk.value ? periksa(found.value, produk.value, versi.value) : null)
+const mine = computed(() => checked.value ? `${produk.value} ${versi.value.trim()}` : '')
+const items = computed(() => checked.value ? checked.value.filter((c) => c.hasil !== 'aman') : data.value?.items ?? [])
+const shown = computed(() => items.value.filter((c) => c.about))
+watch([versi, chosen], () => {
+  if (!term.value) return
+  const url = new URLSearchParams({ cek: term.value })
+  if (versi.value.trim()) {
+    url.set('versi', versi.value.trim())
+    if (options.value.length > 1) url.set('produk', produk.value)
+  }
+  history.replaceState(null, '', `?${url}`)
+})
+const share = computed(() => whatsapp(buildShare({
+  label: checked.value ? produk.value : label.value, versi: checked.value ? versi.value.trim() : '', verdict: verdict.value.text, items: shown.value, url: location.origin + `?${new URLSearchParams({ cek: term.value ?? '', ...(checked.value && { versi: versi.value.trim(), produk: produk.value }) })}`
+})))
+// Satu kalimat kesimpulan. Hanya boleh menenangkan kalau datanya sudah lengkap.
+const verdict = computed(() => {
+  const d = data.value
+  if (!d) return { text: 'Sedang memeriksa', note: 'Biasanya beberapa detik, bisa sampai satu menit kalau NVD sedang sibuk.' }
+  if (d.error) return { text: 'Belum bisa diperiksa', note: d.error }
+  if (!found.value.length) return { text: 'Tidak ada celah yang tercatat', note: 'Dicari dalam 90 hari terakhir. Coba nama lain, misalnya nama vendornya.' }
+  if (checked.value) {
+    const count = (hasil) => checked.value.filter((c) => c.hasil === hasil).length
+    const [hit, unsure] = [count('kena'), count('cek')]
+    const danger = checked.value.some((c) => c.hasil === 'kena' && c.attack)
+    const note = [
+      danger && 'Ada yang sudah dipakai menyerang',
+      hit > 0 && unsure > 0 && `${unsure} lagi perlu dicek manual`,
+      `Dari ${checked.value.length} celah ${produk.value} yang diperiksa${d.since ? `, sejak ${shortDate(time(d.since))}` : ''}`,
+      ...d.warnings
+    ].filter(Boolean).join('. ')
+    if (hit) return { danger, text: `${hit} celah mengenai versi Anda`, note }
+    if (unsure) return { text: `${unsure} celah perlu dicek manual`, note: `Datanya tidak cukup untuk memastikan. ${note}` }
+    return { text: 'Tidak ada yang mengenai versi Anda', note }
+  }
+  const attack = found.value.filter((c) => c.attack).length
+  const critical = found.value.filter((c) => c.score >= 9).length
+  const note = [...d.warnings, `Diperbarui ${new Date(d.updatedAt).toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`].join('. ')
+  if (attack) return { danger: true, text: `${attack} celah sudah dipakai menyerang`, note }
+  if (d.warnings.length) return { text: 'Datanya belum lengkap', note }
+  return { text: critical ? `${critical} celah kritis` : 'Tidak ada celah kritis', note }
+})
+
+onMounted(() => {
+  if (term.value) show(term.value)
+  else if (recent.value.some((t) => !tech(t).popular)) loadMoreIcons()
+  addEventListener('popstate', () => show(fromUrl()))
+  loadAttacked()
+  setInterval(() => { load(true); loadAttacked() }, 60 * 60_000)
+})
+</script>
+
+<template>
+  <div :class="term ? 'result' : 'home'">
+    <header class="top">
+      <div v-if="!term" class="mark"><Logo /></div>
+      <button class="brand" @click="home"><Logo />SigapCVE</button>
+      <h1 v-if="!term">Cek celah keamanan</h1>
+      <Picker :term="term ?? undefined" :recent="recent.filter((t) => t !== term)" @pick="pick" />
+      <div v-if="term" class="verdict" aria-live="polite">
+        <p class="who"><Icon :name="tech(term).icon" />{{ label }}</p>
+        <h1 :class="{ busy: !data }"><i v-if="verdict.danger" class="dot" />{{ verdict.text }}</h1>
+        <p>{{ verdict.note }}</p>
+        <button v-if="data?.error" class="solid" @click="load()">Coba lagi</button>
+        <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="options" />
+        <p v-if="versi && !checked" class="hint" role="status">Tulis nomornya saja, misalnya 7.23.1.</p>
+        <div v-if="found.length" class="acts">
+          <button v-if="shown.length" class="solid" @click="ask = shown"><Icon name="copy" />Salin untuk AI</button>
+          <a class="solid" :href="share" target="_blank" rel="noopener"><Icon name="whatsapp" />Bagikan</a>
+        </div>
+      </div>
+    </header>
+
+    <main v-if="term">
+      <List v-if="items.length" :items="items" :label="label" @ask="(items) => ask = items" />
+    </main>
+    <main v-else>
+      <p class="often">
+        <button v-for="t in quick" :key="t" @click="pick(t)"><Icon :name="tech(t).icon" />{{ tech(t).label }}</button>
+      </p>
+      <section v-if="attacked.length" class="attacked">
+        <h2><i class="dot" />Baru dipakai menyerang</h2>
+        <ul>
+          <li v-for="t in attacked" :key="t.term">
+            <button @click="pick(t.term)"><Icon :name="tech(t.term).icon" /><strong>{{ tech(t.term).label }}</strong><span>{{ ago(Date.parse(`${t.date}T00:00`)) }}</span></button>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <details>
+        <summary>Tentang data</summary>
+        <p>90 hari terakhir, dari NVD, CISA KEV, dan EPSS.</p>
+        <p lang="en">This product uses the NVD API but is not endorsed or certified by the NVD.</p>
+      </details>
+      <p class="by">Dibuat oleh
+        <a href="https://github.com/hendraadwii" target="_blank" rel="noopener"><Icon name="github" />hendraadwii</a>
+        <a href="https://www.instagram.com/dwzchys_" target="_blank" rel="noopener"><Icon name="instagram" />dwzchys_</a>
+      </p>
+    </footer>
+  </div>
+
+  <AskAi :label="label" :items="ask" :total="ask?.length" :mine="mine" @close="ask = null" />
+</template>
