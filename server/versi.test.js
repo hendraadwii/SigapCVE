@@ -47,7 +47,7 @@ test('produk: nama yang mirip digabung, yang berbeda tidak', () => {
   assert.ok(!samaProduk('Fortinet FortiOS', 'Fortinet FortiWeb'))
   const r = data('u', { version: '1.0.0', lessThan: '2.0.0' })
   const items = [{ id: 'A', rentang: [['X Web', r]] }, { id: 'B', rentang: [['X OS', r]] }, { id: 'C', rentang: [['X OS Cloud', r], ['Lain', r]] }]
-  assert.deepEqual(daftarProduk(items, ['x']), ['X OS', 'X Web', 'Lain'])
+  assert.deepEqual(daftarProduk(items, { term: 'x', label: 'X' }), { utama: ['X OS', 'X Web'], lain: [] })
   assert.deepEqual(periksa(items, 'X OS', '1.5.0').map((c) => [c.id, c.hasil]), [['B', 'kena'], ['C', 'kena']])
 })
 
@@ -56,4 +56,13 @@ test('pesan WhatsApp: tautan lokal tidak ikut dikirim', () => {
   const pesan = (url) => buildShare({ label: 'MikroTik', verdict: '1 celah kritis', items: [c], url })
   assert.match(pesan('https://contoh.id/?cek=mikrotik'), /9,8, sudah dipakai menyerang\) CVE-1\n\nSelengkapnya: https:\/\/contoh\.id/)
   assert.doesNotMatch(pesan('http://192.168.1.5:3000/?cek=mikrotik'), /Selengkapnya/)
+})
+
+test('pilihan produk: buatan pihak lain dipisah, yang tidak terkait dihilangkan', () => {
+  const items = (jumlah) => Object.entries(jumlah).flatMap(([nama, n]) => Array.from({ length: n }, () => ({ rentang: [[nama, []]] })))
+  assert.deepEqual(daftarProduk(items({ GitLab: 9, 'Jenkins GitLab Branch Source Plugin': 1, 'zereight/gitlab-mcp': 2, backstage: 1 }), { term: 'gitlab', label: 'GitLab' }),
+    { utama: ['GitLab'], lain: ['zereight/gitlab-mcp', 'Jenkins GitLab Branch Source Plugin'] })
+  assert.deepEqual(daftarProduk(items({ 'F5 NGINX Open Source': 9, 'F5 NGINX Plus': 7, 'nginx-ui': 2 }), { term: 'nginx', label: 'nginx' }),
+    { utama: ['F5 NGINX Open Source', 'F5 NGINX Plus', 'nginx-ui'], lain: [] })
+  assert.deepEqual(daftarProduk(items({ stdlib: 3 }), { term: 'golang', label: 'Go' }), { utama: ['stdlib'], lain: [] })
 })

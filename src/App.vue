@@ -119,7 +119,8 @@ const found = computed(() => (data.value?.items ?? []).filter((c) => c.about))
 // Cek versi: chosen kosong berarti produk yang paling sering muncul.
 const versi = ref('')
 const chosen = ref('')
-const options = computed(() => term.value ? daftarProduk(found.value, [term.value, label.value]) : [])
+const choices = computed(() => term.value ? daftarProduk(found.value, tech(term.value)) : { utama: [], lain: [] })
+const options = computed(() => [...choices.value.utama, ...choices.value.lain])
 const produk = computed({
   get: () => options.value.includes(chosen.value) ? chosen.value : options.value[0] ?? '',
   set: (name) => { chosen.value = name }
@@ -196,7 +197,7 @@ onMounted(() => {
         <h1 :class="{ busy: !data }"><i v-if="verdict.danger" class="dot" />{{ verdict.text }}</h1>
         <p>{{ verdict.note }}</p>
         <button v-if="data?.error" class="solid" @click="load()">Coba lagi</button>
-        <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="options" />
+        <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="choices" />
         <p v-if="versi && !checked" class="hint" role="status">Tulis nomornya saja, misalnya 7.23.1.</p>
         <div v-if="found.length" class="acts">
           <Act v-if="shown.length" main icon="copy" @click="ask = shown">Salin untuk AI</Act>

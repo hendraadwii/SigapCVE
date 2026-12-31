@@ -119,15 +119,30 @@ export function samaProduk(a, b) {
   return x === y || x.startsWith(`${y} `) || y.startsWith(`${x} `)
 }
 
-// Pilihan produk, yang paling sering muncul lebih dulu.
-export function daftarProduk(items, kata, maks = 40) {
+const polos = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '')
+// Kata yang menandai sebuah produk memang tentang teknologi yang dicari.
+export const kataKunci = ({ term, label }) => [term, label, term.split(' ')[0]].map(polos).filter((k, i) => i === 0 || k.length > 3)
+export const memuat = (nama, kata) => kata.some((k) => polos(nama).includes(k))
+
+// Pilihan produk untuk cek versi, yang paling sering muncul lebih dulu.
+// utama: produk teknologi itu sendiri. lain: buatan pihak lain yang berhubungan, misalnya plugin.
+export function daftarProduk(items, teknologi, maks = 40) {
   const jumlah = new Map()
   for (const nama of items.flatMap((c) => c.rentang.map(([n]) => n)).sort((a, b) => a.length - b.length)) {
     const induk = [...jumlah.keys()].find((n) => samaProduk(n, nama)) ?? nama
     jumlah.set(induk, (jumlah.get(induk) ?? 0) + 1)
   }
-  const cocok = (n) => kata.some((k) => n.toLowerCase().includes(k.toLowerCase()))
-  return [...jumlah].sort((a, b) => cocok(b[0]) - cocok(a[0]) || b[1] - a[1]).slice(0, maks).map(([n]) => n)
+  const kata = kataKunci(teknologi)
+  const urut = [...jumlah].sort((a, b) => b[1] - a[1])
+  const cocok = urut.filter(([n]) => memuat(n, kata))
+  if (!cocok.length) return { utama: urut.slice(0, maks).map(([n]) => n), lain: [] }
+
+  const depan = cocok.filter(([n]) => kata.some((k) => polos(n).startsWith(k)))
+  // Nama vendor kadang ditulis di depan ("F5 NGINX Plus"). Produk yang jauh lebih sering muncul dianggap yang utama.
+  const [teratas, banyak] = cocok[0]
+  const vendor = banyak >= 3 * (depan[0]?.[1] ?? 0) ? kunci(teratas).split(/[\s/]/)[0] : null
+  const utama = cocok.filter((x) => depan.includes(x) || (vendor && kunci(x[0]).split(/[\s/]/)[0] === vendor))
+  return { utama: utama.slice(0, maks).map(([n]) => n), lain: cocok.filter((x) => !utama.includes(x)).slice(0, maks).map(([n]) => n) }
 }
 
 // Celah untuk satu produk beserta hasil penilaiannya.

@@ -1,4 +1,5 @@
 // Fungsi murni (tanpa jaringan) supaya mudah diuji.
+import { kataKunci, memuat } from '../src/versi.js'
 import { ringkas } from './ringkas.js'
 
 function tingkat(score) {
@@ -66,13 +67,11 @@ export function latestAttacked(list, catalog, max) {
     .slice(0, max)
 }
 
-const plain = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '')
-
 // Pencarian NVD berbasis kata kunci, jadi sebagian CVE hanya menyebut nama teknologinya.
 // about: produk yang terdampak memang teknologi itu. attack: sekaligus sudah dipakai menyerang.
-export function markRelevance(items, { term, label }) {
-  const keys = [term, label, term.split(' ')[0]].map(plain).filter((k, i) => i === 0 || k.length > 3)
-  const hits = items.map((c) => c.produk.some((p) => keys.some((k) => plain(p.nama).includes(k))))
+export function markRelevance(items, teknologi) {
+  const kata = kataKunci(teknologi)
+  const hits = items.map((c) => c.produk.some((p) => memuat(p.nama, kata)))
   // Kalau tidak satu pun cocok, namanya mungkin ditulis lain di NVD: jangan menyaring apa pun.
   const unknown = !hits.includes(true)
   return items.map((c, i) => ({ ...c, about: unknown || hits[i], attack: Boolean(c.exploited) && (unknown || hits[i]) }))
