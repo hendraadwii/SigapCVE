@@ -5,8 +5,11 @@ import Icon, { loadMoreIcons } from './Icon.vue'
 import List from './List.vue'
 import Logo from './Logo.vue'
 import Picker from './Picker.vue'
+import Project from './Project.vue'
+import Report from './Report.vue'
 import Versi from './Versi.vue'
-import { ago, shortDate, time } from './cve.js'
+import { ago, fix, grade, shortDate, time } from './cve.js'
+import { urgency } from './prompt.js'
 import { buildShare, whatsapp } from './share.js'
 import { tech } from './tech.js'
 import { baca, daftarProduk, periksa } from './versi.js'
@@ -31,6 +34,7 @@ function fromUrl() {
   const term = clean(new URLSearchParams(location.search).get('cek'))
   return valid(term) ? term : null
 }
+const isProject = () => !fromUrl() && new URLSearchParams(location.search).has('proyek')
 
 history.scrollRestoration = 'manual' // setiap halaman dibuka dari paling atas
 // Refresh selalu kembali ke halaman awal. Link yang dibagikan tetap langsung membuka hasilnya.
@@ -38,6 +42,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') history.re
 
 const recent = ref(stored())
 const term = ref(fromUrl()) // null: halaman awal
+const project = ref(isProject()) // halaman periksa file proyek
 const data = ref(null)
 const attacked = ref([]) // teknologi yang paling baru dipakai menyerang, untuk halaman awal
 const ask = ref(null) // CVE yang akan disalin untuk AI
@@ -80,13 +85,14 @@ function show(next) {
   if (next && !tech(next).popular) loadMoreIcons()
   const change = () => {
     term.value = next
+    project.value = isProject()
     readVersion()
     scrollTo(0, 0)
     load()
     return nextTick()
   }
   // Bidang hitam membesar atau menyusut antar halaman. Browser lama langsung berpindah.
-  if (document.startViewTransition && !term.value !== !next) document.startViewTransition(change)
+  if (document.startViewTransition && (!term.value && !project.value) !== (!next && !isProject())) document.startViewTransition(change)
   else change()
 }
 function pick(raw) {
@@ -99,8 +105,12 @@ function pick(raw) {
   show(next)
 }
 function home() {
-  if (!term.value) return
+  if (!term.value && !project.value) return
   history.pushState(null, '', location.pathname)
+  show(null)
+}
+function openProject() {
+  history.pushState(null, '', '?proyek')
   show(null)
 }
 
@@ -158,6 +168,11 @@ const verdict = computed(() => {
   return { text: critical ? `${critical} celah kritis` : 'Tidak ada celah kritis', note }
 })
 
+const report = ref(null)
+const rows = computed(() => [...shown.value].sort(urgency).map((c) => [
+  c.id, [c.judul, c.attack && 'Sudah dipakai menyerang', c.hasil === 'cek' && 'Perlu dicek manual'].filter(Boolean).join('. '), grade(c), fix(c)
+]))
+
 onMounted(() => {
   if (term.value) show(term.value)
   else if (recent.value.some((t) => !tech(t).popular)) loadMoreIcons()
@@ -168,11 +183,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div :class="term ? 'result' : 'home'">
+  <div :class="[term || project ? 'result' : 'home', { project }]">
     <header class="top">
-      <div v-if="!term" class="mark"><Logo /></div>
+      <div v-if="!term && !project" class="mark"><Logo /></div>
       <button class="brand" @click="home"><Logo />SigapCVE</button>
-      <h1 v-if="!term">Cek celah keamanan</h1>
+      <h1 v-if="!term && !project">Cek celah keamanan</h1>
       <Picker :term="term ?? undefined" :recent="recent.filter((t) => t !== term)" @pick="pick" />
       <div v-if="term" class="verdict" aria-live="polite">
         <p class="who"><Icon :name="tech(term).icon" />{{ label }}</p>
@@ -184,6 +199,7 @@ onMounted(() => {
         <div v-if="found.length" class="acts">
           <button v-if="shown.length" class="solid" @click="ask = shown"><Icon name="copy" />Salin untuk AI</button>
           <a class="solid" :href="share" target="_blank" rel="noopener"><Icon name="whatsapp" />Bagikan</a>
+          <button v-if="shown.length" class="solid" @click="report.cetak()"><Icon name="printer" />Cetak</button>
         </div>
       </div>
     </header>
@@ -191,10 +207,14 @@ onMounted(() => {
     <main v-if="term">
       <List v-if="items.length" :items="items" :label="label" @ask="(items) => ask = items" />
     </main>
+    <Project v-else-if="project" />
     <main v-else>
-      <p class="often">
-        <button v-for="t in quick" :key="t" @click="pick(t)"><Icon :name="tech(t).icon" />{{ tech(t).label }}</button>
-      </p>
+      <div class="quick">
+        <p class="often">
+          <button v-for="t in quick" :key="t" @click="pick(t)"><Icon :name="tech(t).icon" />{{ tech(t).label }}</button>
+        </p>
+        <button class="file" @click="openProject"><Icon name="file-search" />Periksa file proyek</button>
+      </div>
       <section v-if="attacked.length" class="attacked">
         <h2><i class="dot" />Baru dipakai menyerang</h2>
         <ul>
@@ -208,7 +228,7 @@ onMounted(() => {
     <footer>
       <details>
         <summary>Tentang data</summary>
-        <p>90 hari terakhir, dari NVD, CISA KEV, dan EPSS.</p>
+        <p>90 hari terakhir, dari NVD, CISA KEV, dan EPSS. File proyek diperiksa ke OSV.dev.</p>
         <p lang="en">This product uses the NVD API but is not endorsed or certified by the NVD.</p>
       </details>
       <p class="by">Dibuat oleh
@@ -218,5 +238,6 @@ onMounted(() => {
     </footer>
   </div>
 
+  <Report v-if="shown.length" ref="report" :judul="mine || label" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Nomor', 'Masalah', 'Skor', 'Perbaikan']" :baris="rows" :maks="10" sumber="NVD, CISA KEV, dan FIRST EPSS" />
   <AskAi :label="label" :items="ask" :total="ask?.length" :mine="mine" @close="ask = null" />
 </template>

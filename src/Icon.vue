@@ -12,7 +12,7 @@ export function loadMoreIcons() {
 // Merek yang warnanya terlalu gelap untuk bidang hitam (kecerahan relatif menurut WCAG).
 function isDark(hex) {
   const [r, g, b] = [1, 3, 5].map((at) => (parseInt(hex.slice(at, at + 2), 16) / 255) ** 2.2)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.1
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.17
 }
 </script>
 

@@ -24,3 +24,5 @@ export function fix(c) {
   if (versions.length === 1) return `Perbarui ke versi ${versions[0]} atau lebih baru.`
   return `Perbarui ke versi ${versions.slice(0, 4).join(' atau ')}, sesuai seri yang Anda pakai.`
 }
+
+export const grade = (c) => `${c.severity}${c.score === null ? '' : ` ${c.score.toFixed(1).replace('.', ',')}`}`
