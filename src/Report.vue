@@ -19,6 +19,7 @@ defineExpose({ cetak })
 <template>
   <Teleport to="body">
     <section class="report">
+      <img class="watermark" src="/logo.svg" alt="">
       <p>Laporan celah keamanan, {{ tanggal }}</p>
       <h1>{{ judul }}</h1>
       <h2>{{ kesimpulan }}</h2>
