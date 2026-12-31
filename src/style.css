@@ -127,9 +127,14 @@ main { padding: 0 var(--edge) 40px; }
 .verdict { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr auto; gap: 4px 32px; align-items: center; }
 .verdict > * { grid-column: 1; }
 .verdict .acts { display: grid; grid-column: 2; grid-row: 1 / span 4; gap: 10px; }
-.versi { display: flex; align-items: center; width: min(100%, 560px); height: 48px; margin-top: 18px; border-radius: 8px; background: var(--paper); color: var(--ink); }
-.versi:focus-within { box-shadow: 0 0 0 3px #8c8c8c; }
-.versi select { width: 56%; height: 100%; padding: 0 12px; border: 0; border-right: 1px solid var(--line); border-radius: 8px 0 0 8px; background: var(--tint); color: inherit; font: inherit; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
+.versi { width: min(100%, 560px); margin-top: 18px; }
+.versi label { display: block; margin-bottom: 7px; font-weight: 600; }
+.versi > div { display: flex; align-items: center; height: 48px; border-radius: 8px; background: var(--paper); color: var(--ink); }
+.versi > div:focus-within { box-shadow: 0 0 0 3px #8c8c8c; }
+.versi select, .versi span { width: 56%; height: 100%; padding: 0 16px; border: 0; border-right: 1px solid var(--line); border-radius: 8px 0 0 8px; background: var(--tint); color: inherit; font: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.versi span { line-height: 48px; }
+.versi select { padding-right: 38px; appearance: none; background: var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 15px center; cursor: pointer; }
+.versi option, .versi optgroup { background: var(--paper); color: var(--ink); }
 .versi input { flex: 1; min-width: 0; height: 100%; padding: 0 16px; border: 0; background: none; }
 .versi input::placeholder { color: var(--soft); opacity: 1; }
 .versi input:focus, .versi select:focus { outline: 0; }
