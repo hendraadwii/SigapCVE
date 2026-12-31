@@ -20,10 +20,12 @@ SigapCVE menjawab ketiganya di satu halaman.
 
 - **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak.
 - **Ringkasan bahasa Indonesia.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
+- **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
 - **Prioritas yang jelas.** Yang sudah dipakai menyerang ditandai merah dan berkedip.
 - **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
 - **Salin untuk AI.** Teks siap tempel ke AI chat, atau ke AI yang bisa memeriksa proyek.
 - **Bagikan ke WhatsApp.** Ringkasan pendek beserta tautan hasilnya.
+- **Laporan siap cetak.** Ringkas, dan bisa disimpan sebagai PDF.
 - **126 teknologi di katalog,** dan nama lain tetap bisa dicari.
 - **Peringatan Telegram,** opsional.
 
@@ -58,6 +60,7 @@ Pengaturan opsional ada di `.env.example`. Salin menjadi `.env` untuk mengganti 
 Browser (Vue)  ->  Server Node.js  ->  NVD        daftar CVE dan versi terdampak
                         |          ->  CISA KEV   yang sudah dipakai menyerang
                    data/cache      ->  EPSS       peluang diserang 30 hari ke depan
+                                   ->  OSV.dev    celah pada library npm, Composer, dan pip
 ```
 
 NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasilnya disimpan 2 jam, dan data lama tetap ditampilkan kalau NVD sedang tidak bisa diakses.
@@ -73,12 +76,15 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 
 **Ringkasan bahasa Indonesia** disusun di `server/ringkas.js` dari data terstruktur: jenis celah (CWE), vektor CVSS, dan daftar produk. Tidak memakai terjemahan mesin atau AI saat berjalan.
 
+**Pemeriksaan file proyek** membaca file di browser (`src/paket.js`), jadi yang dikirim hanya nama dan versi library. Versi tujuannya diperiksa lagi, supaya tidak menyarankan versi yang ternyata juga punya celah.
+
 **Penilaian versi** ada di `src/versi.js`, mengikuti rentang versi dan status bawaan di data CVE.
 
 | Berkas | Isi |
 |---|---|
 | `server/sources.js` | Mengambil data, antrean, dan cache |
 | `server/lib.js` | Menggabungkan data dan menyaring yang relevan |
+| `server/osv.js`, `server/proyek.js` | Memeriksa library proyek ke OSV.dev |
 | `src/App.vue` | Halaman awal dan halaman hasil |
 | `src/List.vue`, `src/Detail.vue` | Daftar celah dan detailnya |
 | `src/tech.js` | Katalog teknologi |
@@ -87,6 +93,7 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 
 - Mencakup CVE yang terbit 90 hari terakhir, ditambah celah lama yang baru dipakai menyerang.
 - Paling banyak 500 CVE terbaru yang diperiksa per teknologi.
+- `package.json` dan `composer.json` hanya mencantumkan rentang versi, jadi yang dihitung versi terendahnya. File lock memberi hasil yang pasti.
 - Pencarian memakai kata kunci, jadi bisa ada yang terlewat atau kurang relevan.
 - Hasilnya membantu menentukan prioritas, bukan pengganti pengumuman resmi dari vendor.
 
@@ -99,7 +106,7 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 | [Schibsted Grotesk](https://fontsource.org/fonts/schibsted-grotesk) | Huruf, lisensi OFL |
 | [Simple Icons](https://simpleicons.org), [Lucide](https://lucide.dev) | Logo merek (CC0) dan ikon antarmuka (ISC) |
 
-Data dari [NVD](https://nvd.nist.gov), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), dan [FIRST EPSS](https://www.first.org/epss/). This product uses the NVD API but is not endorsed or certified by the NVD. Semua merek adalah milik pemiliknya masing-masing.
+Data dari [NVD](https://nvd.nist.gov), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [FIRST EPSS](https://www.first.org/epss/), dan [OSV.dev](https://osv.dev). This product uses the NVD API but is not endorsed or certified by the NVD. Semua merek adalah milik pemiliknya masing-masing.
 
 ## Pembuat
 
