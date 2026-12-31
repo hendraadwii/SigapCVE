@@ -1,6 +1,7 @@
 <!-- Halaman "Periksa file proyek": tempel atau pilih file, lalu lihat library mana yang bermasalah. -->
 <script setup>
 import { computed, nextTick, ref } from 'vue'
+import Act from './Act.vue'
 import Icon from './Icon.vue'
 import Library from './Library.vue'
 import List from './List.vue'
@@ -90,7 +91,7 @@ async function salinAi() {
         <input ref="pilih" type="file" accept=".json,.lock,.txt" hidden @change="muat($event.target.files[0]); $event.target.value = ''">
         <p v-if="galat" class="wrong" role="alert">{{ galat }}</p>
         <div class="row">
-          <button class="solid" :disabled="sibuk"><Icon name="file-search" />{{ sibuk ? 'Sedang memeriksa' : 'Periksa' }}</button>
+          <Act main type="submit" icon="file-search" :disabled="sibuk">{{ sibuk ? 'Sedang memeriksa' : 'Periksa' }}</Act>
           <button type="button" class="ghost" @click="pilih.click()"><Icon name="upload" />Pilih file</button>
           <button type="button" class="plain" @click="isi = CONTOH">Pakai contoh</button>
         </div>
@@ -102,9 +103,9 @@ async function salinAi() {
       <p>{{ catatan }}</p>
       <button class="ghost again" @click="ulang">Periksa file lain</button>
       <div v-if="library.length" class="acts">
-        <button class="solid" @click="salinAi"><Icon :name="tersalin ? 'check' : 'copy'" />{{ tersalin ? 'Tersalin' : 'Salin untuk AI' }}</button>
-        <a class="solid" :href="share" target="_blank" rel="noopener"><Icon name="whatsapp" />Bagikan</a>
-        <button class="solid" @click="laporan.cetak()"><Icon name="printer" />Cetak</button>
+        <Act main :icon="tersalin ? 'check' : 'copy'" @click="salinAi">{{ tersalin ? 'Tersalin' : 'Salin untuk AI' }}</Act>
+        <Act icon="whatsapp" :href="share">Bagikan</Act>
+        <Act icon="printer" @click="laporan.cetak()">Cetak</Act>
       </div>
     </div>
   </section>

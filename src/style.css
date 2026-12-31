@@ -32,6 +32,18 @@ h1 { font-weight: 700; letter-spacing: -.03em; line-height: 1.08; text-wrap: bal
 .solid { background: var(--paper); color: var(--ink); }
 .solid:hover { background: #dcdcdc; }
 .copy:hover { background: #333; }
+
+/* Tombol dua potong, sambungannya mengikuti garis petir di logo */
+.act { --a: #333; --b: #333; display: flex; min-height: 50px; color: var(--paper); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.act.main { --a: #ff3b45; --b: var(--paper); }
+.act.main span:last-child { color: var(--ink); }
+.act > span { display: flex; align-items: center; transition: translate .18s cubic-bezier(.2, .8, .2, 1), background-color .18s; }
+.act > span:first-child { padding: 0 26px 0 16px; background: var(--a); clip-path: polygon(0 7px, 100% 0, calc(100% - 12px) 39%, calc(100% - 4px) 61%, calc(100% - 16px) 100%, 0 100%); }
+.act > span:last-child { flex: 1; margin-left: -13px; padding: 0 20px 0 24px; background: var(--b); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 7px), 0 100%, 12px 61%, 4px 39%); }
+.act:hover > span:first-child, .act:active > span:first-child { translate: 2px; }
+.act:hover > span:last-child, .act:active > span:last-child { translate: -1px; }
+.acts .act:not(.main):hover { --a: var(--paper); --b: var(--paper); color: var(--ink); }
+
 .home, .result { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 footer { margin-top: auto; padding: 24px var(--edge) 28px; color: var(--soft); font-size: 1rem; }
 
@@ -60,8 +72,8 @@ summary:hover { color: var(--ink); }
 .home .picker { margin-bottom: -33px; }
 .quick { display: flex; flex-wrap: wrap; gap: 4px 30px; align-items: center; justify-content: space-between; padding-top: 47px; }
 .often { display: flex; flex-wrap: wrap; gap: 2px 30px; }
-.file { display: inline-flex; gap: 10px; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; }
-.file:hover { background: #333; }
+.file { --a: #ff3b45; --b: var(--ink); }
+.file:hover { --b: #333; }
 
 /* Logo besar di kanan bidang hitam, terpotong tepinya. Dua potongnya bertemu sekali saat halaman dibuka. */
 .mark { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -115,7 +127,6 @@ main { padding: 0 var(--edge) 40px; }
 .verdict { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr auto; gap: 4px 32px; align-items: center; }
 .verdict > * { grid-column: 1; }
 .verdict .acts { display: grid; grid-column: 2; grid-row: 1 / span 4; gap: 10px; }
-.acts .solid { text-decoration: none; }
 .versi { display: flex; align-items: center; width: min(100%, 560px); height: 48px; margin-top: 18px; border-radius: 8px; background: var(--paper); color: var(--ink); }
 .versi:focus-within { box-shadow: 0 0 0 3px #8c8c8c; }
 .versi select { width: 56%; height: 100%; padding: 0 12px; border: 0; border-right: 1px solid var(--line); border-radius: 8px 0 0 8px; background: var(--tint); color: inherit; font: inherit; font-weight: 600; text-overflow: ellipsis; cursor: pointer; }
@@ -197,7 +208,7 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
 .ghost:hover { border-color: var(--paper); }
 .plain { min-height: 48px; padding: 0 8px; text-decoration: underline; text-underline-offset: 5px; }
 .again { margin-top: 18px; justify-self: start; }
-.solid:disabled { opacity: .7; cursor: default; }
+.solid:disabled, .act:disabled { opacity: .7; cursor: default; }
 .cmd { display: flex; gap: 14px; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .cmd code { font: .98rem/1.45 ui-monospace, Consolas, monospace; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -270,11 +281,11 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
   .result .brand { font-size: 0; gap: 0; }
   .list { margin-top: 14px; }
   .verdict { grid-template-columns: 1fr; }
-  .verdict .acts { grid-template-columns: repeat(3, 1fr); grid-column: 1; grid-row: auto; margin-top: 10px; }
-  .acts .solid { flex-direction: column; gap: 4px; min-height: 62px; padding: 6px 4px; font-size: .87rem; line-height: 1.2; text-align: center; }
+  .verdict .acts { grid-template-columns: 1fr 1fr; grid-column: 1; grid-row: auto; margin-top: 10px; }
+  .acts .main { grid-column: 1 / -1; }
   .by { gap: 0 12px; font-size: .94rem; }
   .band { padding: 22px var(--edge) 24px; }
-  .acts .solid:only-child { grid-column: 1 / -1; }
+  .acts .act:only-child { grid-column: 1 / -1; }
   .versi { width: 100%; margin-top: 16px; }
   /* Kelima saringan terlihat semua: warna, jumlah, lalu namanya */
   .split { display: none; }

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import Act from './Act.vue'
 import AskAi from './AskAi.vue'
 import Icon, { loadMoreIcons } from './Icon.vue'
 import List from './List.vue'
@@ -197,9 +198,9 @@ onMounted(() => {
         <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="options" />
         <p v-if="versi && !checked" class="hint" role="status">Tulis nomornya saja, misalnya 7.23.1.</p>
         <div v-if="found.length" class="acts">
-          <button v-if="shown.length" class="solid" @click="ask = shown"><Icon name="copy" />Salin untuk AI</button>
-          <a class="solid" :href="share" target="_blank" rel="noopener"><Icon name="whatsapp" />Bagikan</a>
-          <button v-if="shown.length" class="solid" @click="report.cetak()"><Icon name="printer" />Cetak</button>
+          <Act v-if="shown.length" main icon="copy" @click="ask = shown">Salin untuk AI</Act>
+          <Act icon="whatsapp" :href="share">Bagikan</Act>
+          <Act v-if="shown.length" icon="printer" @click="report.cetak()">Cetak</Act>
         </div>
       </div>
     </header>
@@ -213,7 +214,7 @@ onMounted(() => {
         <p class="often">
           <button v-for="t in quick" :key="t" @click="pick(t)"><Icon :name="tech(t).icon" />{{ tech(t).label }}</button>
         </p>
-        <button class="file" @click="openProject"><Icon name="file-search" />Periksa file proyek</button>
+        <Act class="file" icon="file-search" @click="openProject">Periksa file proyek</Act>
       </div>
       <section v-if="attacked.length" class="attacked">
         <h2><i class="dot" />Baru dipakai menyerang</h2>
