@@ -1,0 +1,25 @@
+{
+  "name": "sigap-cve",
+  "private": true,
+  "author": "hendraadwii (https://github.com/hendraadwii)",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "api": "node --env-file-if-exists=.env server/index.js",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "npm run build && npm run api",
+    "test": "node --test server/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.2",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.6"
+  }
+}
