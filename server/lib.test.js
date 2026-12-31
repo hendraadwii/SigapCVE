@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { attackedIn, cleanTerm, enrich, latestAttacked, markRelevance, parseCve } from './lib.js'
+import { rentang } from '../src/cve.js'
 import { bacaProduk, bacaVektor, bacaVersi, ringkas } from './ringkas.js'
 
 test('cleanTerm menerima nama stack dan menolak input aneh', () => {
@@ -92,4 +93,11 @@ test('latestAttacked: terbaru dulu, satu per teknologi, cocok per kata utuh', ()
   assert.deepEqual(latestAttacked(list, catalog, 4), [{ term: 'vmware', date: '2026-12-30' }, { term: 'next.js', date: '2026-12-16' }])
   assert.equal(latestAttacked(list, catalog, 1).length, 1)
   assert.deepEqual(attackedIn(list, 'vmware').map((v) => v.id), ['A', 'B'])
+})
+
+test('rentang: satu baris per rentang, versi satuan digabung', () => {
+  assert.deepEqual(rentang('8.0.0, 7.6.0 sampai 7.6.5, dan 7.4.0 sampai 7.4.7'), ['7.6.0 sampai 7.6.5', '7.4.0 sampai 7.4.7', '8.0.0'])
+  assert.deepEqual(rentang('3.0, 4.x, 5.0.x, dan 5.2'), ['3.0, 4.x, 5.0.x, 5.2'])
+  assert.deepEqual(rentang('sampai 7.23.6 dan 7.24.0 sampai 7.24.5'), ['sampai 7.23.6', '7.24.0 sampai 7.24.5'])
+  assert.deepEqual(rentang('60 versi, antara lain 7.1, 7.2, dan 7.3'), ['60 versi, antara lain 7.1, 7.2, dan 7.3'])
 })

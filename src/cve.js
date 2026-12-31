@@ -25,4 +25,12 @@ export function fix(c) {
   return `Perbarui ke versi ${versions.slice(0, 4).join(' atau ')}, sesuai seri yang Anda pakai.`
 }
 
+// "1.0 sampai 1.5, 2.0 sampai 2.3, 3.1, dan 3.2" menjadi tiga baris: tiap rentang sendiri, versi satuan digabung.
+export function rentang(versi) {
+  if (/antara lain/.test(versi)) return [versi] // daftar yang sudah diringkas
+  const bagian = versi.split(/, dan |, | dan /)
+  const satuan = bagian.filter((b) => !/\s/.test(b))
+  return [...bagian.filter((b) => /\s/.test(b)), satuan.join(', ')].filter(Boolean)
+}
+
 export const grade = (c) => `${c.severity}${c.score === null ? '' : ` ${c.score.toFixed(1).replace('.', ',')}`}`

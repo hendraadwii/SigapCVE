@@ -188,9 +188,27 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
 .detail h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.25; letter-spacing: -.015em; }
 .detail .meta { margin-top: -7px; }
 .fix { font-weight: 600; }
-.detail dl { display: grid; grid-template-columns: 8.4rem 1fr; gap: 8px 16px; }
-.detail dt { color: var(--soft); }
-.detail dd + dd { grid-column: 2; }
+
+/* Versi perbaikan: hal pertama yang dicari orang */
+.update { padding: 14px 18px 20px; background: var(--ink); color: var(--paper); font-weight: 600; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 0 100%); }
+.update ul { display: flex; flex-wrap: wrap; gap: 2px 22px; font-size: 1.45rem; font-weight: 700; line-height: 1.35; letter-spacing: -.015em; }
+.update p { color: #c4c4c4; font-weight: 400; }
+
+/* Keterangan berlabel. Labelnya memakai bentuk yang sama dengan tag skor. */
+.facts > div { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: 18px; align-items: start; padding: 13px 0; border-top: 1px solid #d9d9d9; }
+.facts > div:last-child { border-bottom: 1px solid #d9d9d9; }
+.facts dt { display: flex; font-weight: 600; line-height: 32px; white-space: nowrap; }
+.facts dt span:first-child { display: grid; place-items: center; padding: 0 17px 0 10px; background: var(--ink); color: var(--paper); clip-path: polygon(0 5px, 100% 0, calc(100% - 8px) 39%, calc(100% - 3px) 61%, calc(100% - 11px) 100%, 0 100%); }
+.facts dt span:last-child { flex: 1; margin-left: -9px; padding: 0 10px 0 18px; background: var(--paper); clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 4px), 0 100%, 8px 61%, 3px 39%); }
+.facts dt .icon { width: 17px; height: 17px; }
+.facts dd { padding-top: 3px; }
+.facts dd ul + strong { display: block; margin-top: 8px; }
+.browse .facts li, .browse .update li { border: 0; }
+.facts strong { display: inline; font-weight: 600; }
+.facts dd p, .facts li { color: #404040; }
+.meter { display: block; height: 6px; margin-top: 8px; background: #d2d2d2; }
+.meter i { display: block; min-width: 3px; height: 100%; background: var(--ink); }
+.meter.high i { background: #f47a00; }
 .actions { display: flex; flex-wrap: wrap; gap: 0 26px; }
 .sheet { display: none; }
 
@@ -304,9 +322,9 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
   .sheet[open] { display: block; width: 100%; max-width: none; max-height: 86dvh; margin: auto 0 0; padding: 0 20px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 14px 14px 0 0; background: var(--paper); color: var(--ink); }
   .sheet .shut { position: sticky; z-index: 1; top: 6px; margin: 6px -10px -34px auto; background: var(--paper); }
   .sheet .detail h2 { padding-right: 44px; }
-  .detail dl { grid-template-columns: 1fr; gap: 0; }
-  .detail dd { margin-bottom: 10px; }
-  .detail dd + dd { grid-column: 1; margin-top: -8px; }
+  .sheet .facts dt span:last-child { background: #e6e6e6; }
+  .facts > div { grid-template-columns: 1fr; gap: 6px; }
+  .facts dt { width: 170px; }
   .ask { width: 100%; max-width: none; margin: auto 0 0; border-radius: 14px 14px 0 0; }
   .ask form { padding: 14px 20px calc(18px + env(safe-area-inset-bottom)); }
 }
