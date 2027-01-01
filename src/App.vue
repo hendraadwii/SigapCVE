@@ -230,11 +230,11 @@ onMounted(() => {
 
     <footer>
       <details>
-        <summary>Tentang data</summary>
-        <p>90 hari terakhir, dari NVD, CISA KEV, dan EPSS. File proyek diperiksa ke OSV.dev.</p>
+        <summary>Data: NVD · CISA KEV · EPSS · OSV.dev <span aria-hidden="true">ⓘ</span></summary>
+        <p>CVE 90 hari terakhir. File proyek diperiksa ke OSV.dev.</p>
         <p lang="en">This product uses the NVD API but is not endorsed or certified by the NVD.</p>
       </details>
-      <p class="by">Dibuat oleh
+      <p class="by" aria-label="Pembuat">
         <a href="https://github.com/hendraadwii" target="_blank" rel="noopener"><Icon name="github" />hendraadwii</a>
         <a href="https://www.instagram.com/dwzchys_" target="_blank" rel="noopener"><Icon name="instagram" />dwzchys_</a>
       </p>
