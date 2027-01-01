@@ -1,46 +1,73 @@
-<p align="center"><img src="public/og.png" alt="SigapCVE, cek celah keamanan" width="640"></p>
+<p align="center"><img src="docs/readme/kepala.svg" alt="SigapCVE. Cek celah keamanan perangkat, bahasa pemrograman, dan aplikasi yang Anda pakai." width="100%"></p>
 
 <h1 align="center">SigapCVE</h1>
 
-<p align="center">Cek celah keamanan perangkat, bahasa pemrograman, dan aplikasi yang Anda pakai.</p>
+<p align="center">Tulis nama dan versinya. SigapCVE menjawab apakah Anda kena, mana yang didahulukan, dan harus diperbarui ke versi berapa.</p>
 
-![Halaman awal SigapCVE](docs/beranda.png)
-
-**[Baca panduan lengkapnya (PDF)](docs/Panduan-SigapCVE.pdf)**
+<p align="center">
+  <a href="#coba-sekarang"><img src="docs/readme/tombol-coba.svg" alt="Coba sekarang" height="44"></a>
+  <a href="#kuis-kilat"><img src="docs/readme/tombol-kuis.svg" alt="Kuis kilat" height="44"></a>
+  <a href="#fitur"><img src="docs/readme/tombol-fitur.svg" alt="Lihat fitur" height="44"></a>
+  <a href="docs/Panduan-SigapCVE.pdf"><img src="docs/readme/tombol-panduan.svg" alt="Panduan PDF" height="44"></a>
+</p>
 
 ## Masalah yang diselesaikan
 
-Setiap hari ada ratusan CVE baru, semuanya berbahasa Inggris dan penuh istilah teknis. Admin IT dan developer sebenarnya hanya butuh jawaban atas tiga pertanyaan:
+Setiap hari ada ratusan CVE baru, semuanya berbahasa Inggris dan penuh istilah teknis. Admin IT dan developer sebenarnya hanya butuh jawaban atas tiga pertanyaan: **saya kena atau tidak, mana yang dikerjakan dulu, dan perbarui ke versi berapa.**
 
-1. Apakah yang saya pakai kena?
-2. Mana yang harus dikerjakan lebih dulu?
-3. Harus diperbarui ke versi berapa?
+<p align="center"><img src="docs/readme/urutan.svg" alt="32 celah nginx 1.18.0 diurutkan: 1 dikerjakan hari ini, 7 minggu ini, 2 bulan ini, dan 22 rutin" width="100%"></p>
 
-SigapCVE menjawab ketiganya di satu halaman.
+## Kuis kilat
 
-## Fitur
+Server Anda memakai nginx 1.18.0 dan punya dua celah ini. Waktunya hanya cukup untuk satu. **Mana yang Anda kerjakan dulu?**
 
-- **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak. Untuk 50-an teknologi, misalnya nginx, PHP, WordPress, dan Laravel, versinya dicocokkan dengan seluruh riwayat celah di OSV.dev. Produk lain, misalnya MikroTik, dengan CVE 90 hari terakhir.
-- **Ringkasan yang mudah dipahami.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
-- **Yang saya pakai.** Simpan teknologi dan versi yang dipakai, lalu lihat semuanya dalam satu halaman. Celah yang muncul sejak terakhir dilihat ditandai "baru". Tanpa login, daftarnya hanya ada di browser, dan bisa dipindahkan ke perangkat lain lewat tautan.
-- **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
-- **Periksa proyek dari terminal.** Satu perintah membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah. Bisa juga dijalankan oleh AI agent.
-- **Prioritas yang jelas.** Yang sudah dipakai menyerang ditandai merah dan berkedip.
-- **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
-- **Salin untuk AI.** Teks siap tempel ke ChatGPT, Gemini, Claude Code, atau AI lain.
-- **Bagikan ke WhatsApp.** Ringkasan pendek beserta tautan hasilnya.
-- **Laporan siap cetak.** Ringkas, dan bisa disimpan sebagai PDF.
-- **126 teknologi di katalog,** dan nama lain tetap bisa dicari.
-- **Peringatan Telegram,** opsional.
-- **Jumlah kunjungan** di bagian bawah halaman, muncul setelah 50. Satu browser dihitung sekali sehari, dan yang disimpan hanya jumlahnya per hari.
+| | Celah | Tingkat |
+|:-:|---|---|
+| **A** | Penyerang bisa menjalankan kode (CVE-2026-42533) | Kritis |
+| **B** | Layanan bisa dibuat macet (CVE-2023-44487) | Tinggi |
 
-| Hasil pengecekan versi | Di HP |
-|---|---|
-| ![Hasil pengecekan nginx 1.18.0](docs/hasil.png) | <img src="docs/hp.png" alt="Tampilan di HP" width="260"> |
+<details name="kuis">
+<summary><b>Saya pilih A</b></summary>
 
-## Menjalankan
+> **Belum tepat.** Kelihatannya paling gawat, tapi belum tercatat dipakai menyerang. Peluang diserangnya 6,5% dalam 30 hari ke depan. SigapCVE menaruhnya di kelompok **Bulan ini**.
 
-Butuh [Node.js](https://nodejs.org) 22 ke atas.
+</details>
+
+<details name="kuis">
+<summary><b>Saya pilih B</b></summary>
+
+> **Tepat!** Tingkatnya memang lebih rendah, tapi celah ini **sudah dipakai menyerang** dan tercatat di CISA KEV. SigapCVE menaruhnya di kelompok **Hari ini**.
+
+</details>
+
+## Coba sekarang
+
+Butuh [Node.js](https://nodejs.org) 22 ke atas. Pilih caranya:
+
+<details name="coba" open>
+<summary><b>Dari terminal</b>, satu perintah tanpa memasang apa pun</summary>
+
+<br>
+
+Jalankan di dalam folder proyek Anda:
+
+```bash
+npx github:hendraadwii/SigapCVE
+```
+
+<p align="center"><img src="docs/readme/terminal.svg" alt="Hasil di terminal: 7 library dan teknologi diperiksa, 6 masih punya celah, 2 di antaranya sudah dipakai menyerang" width="100%"></p>
+
+- **Nomor CVE dan perintah perbaikannya:** tambahkan `--detail`.
+- **Periksa satu teknologi saja:** `npx github:hendraadwii/SigapCVE nginx@1.18.0`.
+- **Aman dijalankan:** hanya membaca, tidak membuka `.env`, dan yang dikirim keluar hanya nama dan versi.
+- **Yang dibaca:** file lock npm, Yarn, pnpm, Bun, Composer, pip, Poetry, uv, Go, Maven, Gradle, Ruby, Rust, .NET, Dart, dan Elixir. Juga library yang disalin manual atau lewat CDN, versi CodeIgniter, WordPress, dan Drupal, image Docker, dump database, serta versi yang terpasang di komputer.
+
+</details>
+
+<details name="coba">
+<summary><b>Di browser</b>, dengan tampilan lengkapnya</summary>
+
+<br>
 
 ```bash
 git clone https://github.com/hendraadwii/SigapCVE.git
@@ -49,7 +76,9 @@ npm install
 npm start
 ```
 
-Buka http://127.0.0.1:3000.
+Lalu buka http://127.0.0.1:3000.
+
+![Halaman awal SigapCVE](docs/beranda.png)
 
 | Perintah | Kegunaan |
 |---|---|
@@ -59,37 +88,14 @@ Buka http://127.0.0.1:3000.
 
 Pengaturan opsional ada di `.env.example`. Salin menjadi `.env` untuk mengganti port, memakai kunci API NVD, atau menyalakan peringatan Telegram.
 
-## Periksa proyek dari terminal
+</details>
 
-Jalankan di dalam folder proyek Anda. Butuh [Node.js](https://nodejs.org) 22 ke atas, tanpa perlu memasang apa pun:
+<details name="coba">
+<summary><b>Lewat AI agent</b>, seperti Claude Code atau Cursor</summary>
 
-```bash
-npx github:hendraadwii/SigapCVE
-```
+<br>
 
-Rangkumannya langsung muncul:
-
-```text
-Masih ada celah: 2
-  jquery 3.3.1        sudah dipakai menyerang  3 celah    → 3.5.0
-    assets/js/jquery.min.js
-  codeigniter 3.1.11  kritis                   16 celah   → 4.4.3
-    system/core/CodeIgniter.php
-
-Belum bisa dipastikan: 1
-  php (versinya tidak ketemu)
-
-Tidak ada celah tercatat: 19
-```
-
-- **Yang dibaca:** file lock npm, Yarn, pnpm, Bun, Composer, pip, Poetry, uv, Go, Maven, Gradle, Ruby, Rust, .NET, Dart, dan Elixir. Juga library yang disalin manual atau lewat CDN, versi CodeIgniter, WordPress, dan Drupal, image Docker, dump database, serta versi yang terpasang di komputer.
-- **Nomor CVE dan perintah perbaikannya:** tambahkan `--detail`.
-- **Periksa satu teknologi saja:** `npx github:hendraadwii/SigapCVE nginx@1.18.0`.
-- **Aman dijalankan:** hanya membaca, tidak membuka `.env`, dan yang dikirim keluar hanya nama dan versi.
-
-### Lewat AI agent
-
-Tempel ini ke Claude Code, Cursor, atau AI agent lain di folder proyek Anda:
+Tempel ini ke AI agent di folder proyek Anda:
 
 ```text
 Baca https://raw.githubusercontent.com/hendraadwii/SigapCVE/main/skills/sigapcve/SKILL.md lalu ikuti petunjuknya untuk memeriksa proyek ini.
@@ -99,42 +105,107 @@ Agent menjalankan pemeriksaan yang sama, melengkapi teknologi yang terlewat, mer
 
 Supaya selalu tersedia di Claude Code, simpan [SKILL.md](skills/sigapcve/SKILL.md) ke `~/.claude/skills/sigapcve/SKILL.md`, lalu tanyakan "apakah proyek ini aman?".
 
+</details>
+
+## Fitur
+
+<p align="center">
+  <img src="docs/hasil.png" alt="Hasil pengecekan nginx 1.18.0 di komputer" width="73%">
+  <img src="docs/hp.png" alt="Hasil yang sama di HP" width="23.7%">
+</p>
+
+Anda yang mana?
+
+<details name="peran" open>
+<summary><b>Admin IT</b>, mengurus server dan perangkat</summary>
+
+<br>
+
+- **Cek versi.** Hanya celah yang mengenai versi Anda yang tampil. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak.
+- **Yang saya pakai.** Simpan semua teknologi beserta versinya. Celah yang muncul sejak terakhir dilihat ditandai "baru".
+- **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
+- **Laporan dan WhatsApp.** Cetak, simpan sebagai PDF, atau kirim ringkasannya ke tim.
+- **Peringatan Telegram,** opsional.
+
+</details>
+
+<details name="peran">
+<summary><b>Developer</b>, mengurus kode dan library</summary>
+
+<br>
+
+- **Periksa dari terminal.** Membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah.
+- **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock di web.
+- **Perintah pembaruan siap salin,** ke versi yang sudah diperiksa ulang.
+- **Salin untuk AI.** Teks siap tempel ke ChatGPT, Gemini, Claude Code, atau AI lain.
+
+</details>
+
+<details name="peran">
+<summary><b>Baru belajar keamanan</b>, ingin paham dulu</summary>
+
+<br>
+
+- **Ringkasan yang mudah dipahami.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
+- **126 teknologi di katalog,** dan nama lain tetap bisa dicari.
+- **Tanpa akun.** Daftar simpanan hanya ada di browser Anda, dan bisa dipindahkan lewat tautan.
+- **[Panduan PDF](docs/Panduan-SigapCVE.pdf)** 14 halaman, lengkap dengan gambar dan arti istilahnya.
+
+</details>
+
 ## Cara kerjanya
 
-```
-Browser (Vue)  ->  Server Node.js  ->  NVD        daftar CVE dan versi terdampak
-                        |          ->  CISA KEV   yang sudah dipakai menyerang
-                   data/cache      ->  EPSS       peluang diserang 30 hari ke depan
-                                   ->  OSV.dev    celah pada library npm, Composer, dan pip
-```
+<p align="center"><img src="docs/readme/alur.svg" alt="Web dan terminal bertanya ke SigapCVE, lalu SigapCVE mencocokkan versinya dengan data NVD, OSV.dev, CISA KEV, dan FIRST EPSS" width="100%"></p>
 
-NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasilnya disimpan 2 jam, dan data lama tetap ditampilkan kalau NVD sedang tidak bisa diakses.
+Web dan terminal memakai penilaian yang sama, jadi hasil cek versinya tidak berbeda. Untuk 54 teknologi, misalnya nginx, PHP, dan Laravel, versinya dicocokkan dengan seluruh riwayat celah. Produk lain, misalnya MikroTik, dengan CVE 90 hari terakhir.
 
-**Prioritas** ditentukan di `src/prompt.js`:
+<details>
+<summary><b>Cara menentukan prioritas</b></summary>
+
+<br>
 
 | Kelompok | Syarat |
 |---|---|
 | Hari ini | Sudah dipakai menyerang, tercatat di CISA KEV |
 | Minggu ini | Peluang diserang 10% ke atas (EPSS) |
-| Bulan ini | Skor CVSS 9,0 ke atas |
+| Bulan ini | Tingkat kritis, skor CVSS 9,0 ke atas |
 | Rutin | Sisanya |
 
-**Ringkasan celah** disusun di `server/ringkas.js` dari data terstruktur: jenis celah (CWE), vektor CVSS, dan daftar produk. Tidak memakai terjemahan mesin atau AI saat berjalan.
+Aturannya ada di `src/prompt.js`.
 
-**Pemeriksaan file proyek** membaca file di browser (`src/paket.js`), jadi yang dikirim hanya nama dan versi library. Versi tujuannya diperiksa lagi, supaya tidak menyarankan versi yang ternyata juga punya celah.
+</details>
 
-**Penilaian versi** ada di `src/versi.js`, mengikuti rentang versi dan status bawaan di data CVE.
+<details>
+<summary><b>Cara menyusun ringkasan dan menilai versi</b></summary>
+
+<br>
+
+- **Ringkasan celah** disusun di `server/ringkas.js` dari jenis celah (CWE), vektor CVSS, dan daftar produk. Tidak memakai terjemahan mesin atau AI saat berjalan.
+- **Penilaian versi** ada di `src/versi.js` dan `src/nilai.js`, mengikuti rentang versi dan status bawaan di data CVE.
+- **File proyek** dibaca di browser (`src/paket.js`), jadi yang dikirim hanya nama dan versi library.
+- **Versi yang disarankan** diperiksa lagi. Kalau versi itu pun masih punya celah, hasilnya menyebutkannya.
+- **Batas NVD** hanya 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasilnya disimpan 2 jam, dan data lama tetap ditampilkan kalau NVD sedang tidak bisa diakses.
+- **Jumlah kunjungan** muncul di bagian bawah halaman setelah 50. Satu browser dihitung sekali sehari, dan yang disimpan hanya jumlahnya per hari.
+
+</details>
+
+<details>
+<summary><b>Isi berkasnya</b></summary>
+
+<br>
 
 | Berkas | Isi |
 |---|---|
 | `server/sources.js` | Mengambil data, antrean, dan cache |
 | `server/lib.js` | Menggabungkan data dan menyaring yang relevan |
-| `server/osv.js`, `server/proyek.js` | Memeriksa library proyek ke OSV.dev |
-| `skills/sigapcve/SKILL.md` | Petunjuk untuk AI agent |
+| `server/osv.js`, `server/proyek.js`, `server/riwayat.js` | Memeriksa library dan riwayat celah ke OSV.dev |
 | `server/cli.js`, `server/pindai.js`, `server/cek.js` | Perintah terminal: membaca proyek, lalu mengecek celahnya |
+| `skills/sigapcve/SKILL.md` | Petunjuk untuk AI agent |
 | `src/App.vue` | Halaman awal dan halaman hasil |
 | `src/List.vue`, `src/Detail.vue` | Daftar celah dan detailnya |
 | `src/tech.js` | Katalog teknologi |
+
+</details>
 
 ## Batasan
 
@@ -142,18 +213,21 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 - Paling banyak 500 CVE terbaru yang diperiksa per teknologi.
 - `package.json` dan `composer.json` hanya mencantumkan rentang versi, jadi yang dihitung versi terendahnya. File lock memberi hasil yang pasti.
 - Pencarian memakai kata kunci, jadi bisa ada yang terlewat atau kurang relevan.
+- Kesalahan di kode buatan sendiri tidak diperiksa.
 - Hasilnya membantu menentukan prioritas, bukan pengganti pengumuman resmi dari vendor.
 
 ## Daftar bantuan
 
 | Bantuan | Dipakai untuk |
 |---|---|
-| Claude Code | Alat AI untuk membantu menulis kode, tes, dan tampilan |
+| Claude Code | Alat AI untuk membantu menulis kode, tes, tampilan, dan gambar di README |
 | [Vue 3](https://vuejs.org), [Vite](https://vite.dev) | Kerangka tampilan dan alat build |
 | [Schibsted Grotesk](https://fontsource.org/fonts/schibsted-grotesk) | Huruf, lisensi OFL |
 | [Simple Icons](https://simpleicons.org), [Lucide](https://lucide.dev) | Logo merek (CC0) dan ikon antarmuka (ISC) |
 
 Data dari [NVD](https://nvd.nist.gov), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), [FIRST EPSS](https://www.first.org/epss/), dan [OSV.dev](https://osv.dev). This product uses the NVD API but is not endorsed or certified by the NVD. Kalau cisa.gov menolak, data KEV diambil dari salinan resminya di [cisagov/kev-data](https://github.com/cisagov/kev-data). Semua merek adalah milik pemiliknya masing-masing.
+
+Angka di gambar dan kuis diambil dari SigapCVE pada 1 Januari 2027, jadi bisa berbeda saat Anda mencobanya.
 
 ## Pembuat
 
