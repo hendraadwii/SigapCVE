@@ -194,7 +194,7 @@ onMounted(() => {
       <Picker :term="term ?? undefined" :recent="recent.filter((t) => t !== term)" @pick="pick" />
       <div v-if="term" class="verdict" aria-live="polite">
         <p class="who"><Icon :name="tech(term).icon" />{{ label }}</p>
-        <h1 :class="{ busy: !data }"><i v-if="verdict.danger" class="dot" />{{ verdict.text }}</h1>
+        <h1><i v-if="verdict.danger" class="dot" />{{ verdict.text }}</h1>
         <p>{{ verdict.note }}</p>
         <button v-if="data?.error" class="solid" @click="load()">Coba lagi</button>
         <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="choices" />
@@ -207,7 +207,8 @@ onMounted(() => {
       </div>
     </header>
 
-    <main v-if="term">
+    <main v-if="term" :class="{ loading: !data }">
+      <Logo v-if="!data" />
       <List v-if="items.length" :items="items" :label="label" @ask="(items) => ask = items" />
     </main>
     <Project v-else-if="project" />

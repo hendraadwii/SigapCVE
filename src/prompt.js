@@ -27,23 +27,18 @@ function entry(c, i) {
   ].filter(Boolean).join('\n')
 }
 
-// mode 'chat': tanya jawab biasa. mode 'proyek': AI yang bisa membuka file atau terminal.
-export function buildPrompt({ label, items, total = items.length, version = '', mode = 'chat', date = new Date() }) {
+// Satu teks untuk semua AI, baik yang hanya bisa menjawab maupun yang bisa membuka file dan terminal.
+export function buildPrompt({ label, items, total = items.length, version = '', date = new Date() }) {
   const chosen = [...items].sort(urgency).slice(0, MAX_ITEMS)
   const mine = version.trim()
   const day = date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
-  const steps = mode === 'proyek'
-    ? [
-        `Cari tahu versi ${label} yang benar-benar terpasang di proyek atau server ini${mine ? ` (menurut saya ${mine}, tolong pastikan)` : ''}. Sebutkan dari file atau perintah apa Anda mengetahuinya.`,
-        'Cocokkan versi itu dengan bagian "Terdampak" di bawah. Kalau versinya tidak ditemukan, katakan apa adanya, jangan menebak.',
-        'Laporkan mana yang mengenai proyek ini, urut dari yang paling mendesak, dan mana yang tidak.',
-        'Usulkan perbaikannya. Jangan mengubah file atau menjalankan pembaruan sebelum saya setujui.'
-      ]
-    : [
-        mine ? `Versi yang saya pakai: ${mine}. Cocokkan dengan bagian "Terdampak" di bawah.` : `Saya belum menyebutkan versinya. Jelaskan dulu cara mengecek versi ${label}, lalu tunggu jawaban saya.`,
-        'Sebutkan mana yang mengenai saya, urut dari yang paling mendesak, dan mana yang bisa diabaikan. Kalau tidak yakin, tanyakan, jangan menebak.',
-        'Beri langkah memperbaikinya, dan langkah sementara kalau saya belum bisa memperbarui.'
-      ]
+  const steps = [
+    mine
+      ? `Versi yang saya pakai: ${mine}. Kalau Anda bisa membuka proyek atau server saya, pastikan dulu versinya.`
+      : `Saya belum menyebutkan versinya. Kalau Anda bisa membuka proyek atau server saya, cari sendiri dan sebutkan dari mana Anda mengetahuinya. Kalau tidak bisa, jelaskan cara mengecek versi ${label}, lalu tunggu jawaban saya.`,
+    'Cocokkan versinya dengan bagian "Terdampak" di bawah. Sebutkan mana yang mengenai saya, urut dari yang paling mendesak, dan mana yang bisa diabaikan. Kalau tidak yakin, tanyakan, jangan menebak.',
+    'Beri langkah memperbaikinya, dan langkah sementara kalau saya belum bisa memperbarui. Jangan mengubah file atau menjalankan pembaruan sebelum saya setujui.'
+  ]
   steps.push(`Periksa lagi ke tautan sumber sebelum menyimpulkan, karena data ini ringkasan otomatis per ${day}.`)
 
   return [

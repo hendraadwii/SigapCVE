@@ -143,8 +143,19 @@ main { padding: 0 var(--edge) 40px; }
 .who { display: flex; gap: 10px; align-items: center; font-weight: 600; }
 .verdict h1 { margin: 2px 0 6px; font-size: clamp(2.2rem, 5vw, 3.6rem); }
 .verdict h1 + p { max-width: 62ch; color: #c4c4c4; }
-.busy { animation: wait .9s ease-in-out infinite alternate; }
-@keyframes wait { to { opacity: .4; } }
+/* Selama memeriksa: dua potong logo terpisah, lalu menyatu lagi. Muncul sedikit terlambat supaya hasil dari simpanan tidak berkedip. */
+.loading { display: grid; flex: 1; place-items: center; padding-top: 40px; }
+.loading .logo { width: auto; height: clamp(110px, 20vh, 170px); animation: show .3s .25s backwards; }
+.loading path { --gap: -11px; animation: join 1.5s infinite; }
+.loading .accent { --gap: 11px; }
+@keyframes show { from { opacity: 0; } }
+@keyframes join {
+  0%, 100% { translate: 0 0; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  45% { translate: var(--gap) 0; animation-timing-function: cubic-bezier(.7, 0, .9, .5); }
+  65% { translate: 0 0; animation-timing-function: ease-out; }
+  72% { translate: calc(var(--gap) * .16) 0; animation-timing-function: ease-in; }
+  80% { translate: 0 0; }
+}
 
 /* Garis pembagi prioritas, sekaligus saringannya */
 .list { margin-top: 30px; scroll-margin-top: 16px; }
@@ -250,17 +261,13 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
 .report { display: none; }
 
 /* Salin untuk AI */
-.ask { width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); }
+.ask { width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); padding: 0; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); }
 .ask::backdrop, .sheet::backdrop { background: rgb(0 0 0 / .6); }
 .ask form { display: grid; gap: 12px; padding: 22px 26px 26px; }
 .ask h2 { font-size: 1.5rem; }
 .ask header { display: flex; justify-content: space-between; align-items: center; }
 .shut { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; }
-.switch { display: flex; gap: 22px; }
-.switch button { min-height: 44px; border-bottom: 2px solid transparent; color: var(--soft); }
-.switch [aria-pressed='true'] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 .hint { color: var(--soft); }
-.ask label { display: grid; gap: 6px; font-weight: 600; }
 .ask input, .ask textarea { width: 100%; padding: 11px 14px; border: 1px solid #8c8c8c; border-radius: 8px; background: var(--paper); font-weight: 400; }
 .ask textarea { resize: vertical; color: var(--soft); font-size: 1rem; line-height: 1.5; }
 .copy.done { background: #333; }

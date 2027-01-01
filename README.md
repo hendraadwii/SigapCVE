@@ -23,7 +23,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 - **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
 - **Prioritas yang jelas.** Yang sudah dipakai menyerang ditandai merah dan berkedip.
 - **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
-- **Salin untuk AI.** Teks siap tempel ke AI chat, atau ke AI yang bisa memeriksa proyek.
+- **Salin untuk AI.** Teks siap tempel ke ChatGPT, Gemini, Claude Code, atau AI lain.
 - **Bagikan ke WhatsApp.** Ringkasan pendek beserta tautan hasilnya.
 - **Laporan siap cetak.** Ringkas, dan bisa disimpan sebagai PDF.
 - **126 teknologi di katalog,** dan nama lain tetap bisa dicari.

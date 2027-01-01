@@ -9,13 +9,14 @@ const emit = defineEmits(['close'])
 
 const box = ref(null)
 const text = ref(null)
-const mode = ref('chat')
 const version = ref('')
 const copied = ref('')
 
 const prompt = computed(() => props.items
-  ? buildPrompt({ label: props.label, items: props.items, total: props.total, version: version.value, mode: mode.value }) : '')
+  ? buildPrompt({ label: props.label, items: props.items, total: props.total, version: version.value }) : '')
 
+// Versi yang diketik untuk satu teknologi tidak berlaku untuk teknologi lain.
+watch(() => props.label, () => { version.value = '' })
 watch(() => props.items, (items) => {
   copied.value = ''
   if (items && props.mine) version.value = props.mine
@@ -44,12 +45,7 @@ async function copy() {
         <h2 id="ask-title">Salin untuk AI</h2>
         <button type="button" class="shut" aria-label="Tutup" @click="box.close()"><Icon name="x" /></button>
       </header>
-      <div class="switch" role="group" aria-label="Jenis AI">
-        <button type="button" :aria-pressed="mode === 'chat'" @click="mode = 'chat'">Untuk ditanya</button>
-        <button type="button" :aria-pressed="mode === 'proyek'" @click="mode = 'proyek'">Untuk memeriksa proyek</button>
-      </div>
-      <p class="hint">{{ mode === 'chat' ? 'Tempel ke ChatGPT, Claude, Gemini, atau sejenisnya.' : 'Tempel ke Claude Code, Cursor, atau AI lain yang bisa membuka file proyek Anda.' }}</p>
-      <label>Versi {{ label }} yang Anda pakai <input v-model="version" maxlength="60" autocomplete="off" placeholder="boleh dikosongkan"></label>
+      <input v-if="!mine" v-model="version" maxlength="60" autocomplete="off" :aria-label="`Versi ${label} yang Anda pakai, boleh dikosongkan`" :placeholder="`Versi ${label} Anda (opsional)`">
       <textarea ref="text" :value="prompt" readonly rows="9" aria-label="Teks yang akan disalin" />
       <button class="copy" autofocus :class="{ done: copied === 'ya' }"><Icon :name="copied === 'ya' ? 'check' : 'copy'" />{{ copied === 'ya' ? 'Tersalin, tinggal tempel' : 'Salin teks' }}</button>
       <p v-if="copied === 'gagal'" class="hint" role="alert">Browser menolak menyalin otomatis. Teksnya sudah terpilih, salin manual dengan Ctrl+C atau tahan lalu pilih Salin.</p>

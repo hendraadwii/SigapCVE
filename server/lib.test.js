@@ -80,8 +80,10 @@ test('teks untuk AI: urut, terbatas, dan tidak menyuruh menebak', async () => {
   assert.match(chat, /10 paling mendesak dari 13/)
   assert.match(chat, /Versi yang saya pakai: 1\.0/)
   assert.match(chat, /Diperbaiki mulai: X 2/)
-  assert.match(buildPrompt({ label: 'nginx', items, mode: 'proyek' }), /Jangan mengubah file .* sebelum saya setujui/)
-  assert.match(buildPrompt({ label: 'nginx', items }), /cara mengecek versi nginx/)
+  assert.match(chat, /Jangan mengubah file .* sebelum saya setujui/)
+  const tanpaVersi = buildPrompt({ label: 'nginx', items })
+  assert.match(tanpaVersi, /cari sendiri dan sebutkan dari mana/)
+  assert.match(tanpaVersi, /cara mengecek versi nginx/)
 })
 
 test('latestAttacked: terbaru dulu, satu per teknologi, cocok per kata utuh', () => {
