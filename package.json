@@ -7,6 +7,11 @@
   "engines": {
     "node": ">=22"
   },
+  "files": [
+    "server/*.js",
+    "!server/*.test.js",
+    "src/*.js"
+  ],
   "bin": {
     "sigapcve": "server/cli.js"
   },

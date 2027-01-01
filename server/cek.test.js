@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { bacaBaris, jumlah, susun, tulis } from './cek.js'
+import { catat, getJson } from './sources.js'
+import { rangkum } from './tampil.js'
 
 test('bacaBaris: jenis library, nama berlingkup, dan nama lain teknologi', () => {
   const uji = {
@@ -39,4 +41,23 @@ test('tulis: yang diserang lebih dulu, dan yang tidak pasti tidak disebut aman',
   assert.match(teks, /mysql 8\.0\.20: tidak ada yang cocok, tapi belum bisa disebut aman/)
   assert.match(teks, /CATATAN\n- CISA KEV/)
   assert.doesNotMatch(teks, /\u001b/)
+})
+
+test('sumber yang gangguan: ditulis belum diperiksa, bukan tidak ada yang cocok', () => {
+  const hasil = { warnings: ['NVD sedang tidak bisa diakses (HTTP 500)'], semua: [{ nama: 'mikrotik', versi: '7.1', status: 'riset', belum: true, celah: [] }] }
+  assert.match(tulis(hasil), /mikrotik 7\.1: BELUM DIPERIKSA/)
+  assert.doesNotMatch(tulis(hasil), /tidak ada yang cocok/)
+  assert.match(rangkum(hasil, { judul: 'x', warna: false }), /mikrotik 7\.1 \(belum diperiksa, coba lagi nanti\)/)
+})
+
+test('getJson: kesalahan menyebut nama sumbernya dan lewat catat.kabar', async (t) => {
+  const pesan = [], asli = catat.kabar
+  t.after(() => { catat.kabar = asli })
+  catat.kabar = (s) => pesan.push(s)
+  t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 500 }))
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const janji = assert.rejects(getJson('https://services.nvd.nist.gov/x', { tries: 2 }), /^Error: NVD sedang tidak bisa diakses \(HTTP 500\)$/)
+  await new Promise((r) => setImmediate(r)); t.mock.timers.tick(2000)
+  await janji
+  assert.deepEqual(pesan, ['NVD sedang tidak bisa diakses (HTTP 500), dicoba lagi dalam 2 detik'])
 })

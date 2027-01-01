@@ -26,7 +26,7 @@ export function rangkum({ semua, warnings }, { judul, tanpaVersi = [], gagal = [
   }
   const bagian = (nama, list) => list.length > 0 && `${nama}\n${list.slice(0, MAKS).map(satu).join('\n')}${list.length > MAKS ? `\n  ${redup(`... dan ${list.length - MAKS} lagi`)}` : ''}`
   const serang = [...kena, ...mungkin].filter((x) => x.attack || x.berbahaya).length
-  const ragu = [...riset.map((x) => `${x.nama} ${x.versi}`), ...tanpaVersi.map((t) => `${t} (versinya tidak ketemu)`), ...gagal]
+  const ragu = [...riset.map((x) => `${x.nama} ${x.versi}${x.belum ? ' (belum diperiksa, coba lagi nanti)' : ''}`), ...tanpaVersi.map((t) => `${t} (versinya tidak ketemu)`), ...gagal]
 
   // Tiap kelompok yang ada isinya dapat paling sedikit satu kotak.
   const batang = () => [[kena, '31'], [mungkin, '33'], [riset, '2'], [bersih, '32']].map(([list, kode]) => list.length ? w(kode)('█'.repeat(Math.max(1, Math.round(list.length / semua.length * 40)))) : '').join('')

@@ -20,9 +20,14 @@ const WINDOW = 31_000
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// Nama yang dikenal orang, untuk pesan kesalahan. Terminal mengganti kabar() supaya pesannya tidak merusak tampilan.
+const SUMBER = { 'services.nvd.nist.gov': 'NVD', 'api.osv.dev': 'OSV.dev', 'api.first.org': 'FIRST EPSS', 'www.cisa.gov': 'CISA KEV', 'raw.githubusercontent.com': 'CISA KEV' }
+export const catat = { kabar: (teks) => console.warn(teks) }
+
 // Sumber data kadang memutus koneksi atau membatasi permintaan, jadi coba lagi dua kali sebelum menyerah.
 export async function getJson(url, { headers = {}, body, tries = 3 } = {}) {
-  const host = new URL(url).host
+  const { host } = new URL(url)
+  const sumber = SUMBER[host] ?? host
   for (let attempt = 0; ; attempt++) {
     let problem
     let wait = 2000 * 3 ** attempt
@@ -35,8 +40,8 @@ export async function getJson(url, { headers = {}, body, tries = 3 } = {}) {
     } catch (err) {
       problem = err.cause?.code ?? err.message
     }
-    if (attempt >= tries - 1) throw new Error(`${host}: ${problem}`)
-    console.warn(`${host}: ${problem}, dicoba lagi dalam ${wait / 1000} detik`)
+    if (attempt >= tries - 1) throw new Error(`${sumber} sedang tidak bisa diakses (${problem})`)
+    catat.kabar(`${sumber} sedang tidak bisa diakses (${problem}), dicoba lagi dalam ${wait / 1000} detik`)
     await pause(wait)
   }
 }
@@ -121,7 +126,7 @@ async function load(term, lastTotal = 0) {
   const attacks = new Set(attackedIn(await recentAttacks().catch(() => []), term).map((v) => v.id))
   const missing = () => [...attacks].filter((id) => !cves.some((c) => c.id === id))
   const add = async (query) => {
-    const more = await nvd(new URLSearchParams(query)).catch((err) => { console.warn(err.message); return { vulnerabilities: [] } })
+    const more = await nvd(new URLSearchParams(query)).catch((err) => { catat.kabar(err.message); return { vulnerabilities: [] } })
     const wanted = missing()
     cves.push(...more.vulnerabilities.map(parseCve).filter((c) => wanted.includes(c.id)))
   }

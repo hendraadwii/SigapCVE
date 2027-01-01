@@ -91,7 +91,7 @@ export async function cek(semuanya) {
   const kelompok = Map.groupBy(daftar, (d) => d.eko ?? (ada.has(d.nama) ? 'Bitnami' : 'nvd'))
   const warnings = []
   const hasil = await Promise.all([...penuh.map((t) => sepertiWeb(t, kata(t))), ...[...kelompok].map(async ([eko, isi]) => {
-    if (eko === 'nvd') return Promise.all(isi.map((t) => lewatNvd(t).catch((err) => { warnings.push(err.message); return { ...t, status: 'riset', riset: true, celah: [] } })))
+    if (eko === 'nvd') return Promise.all(isi.map((t) => lewatNvd(t).catch((err) => { warnings.push(err.message); return { ...t, status: 'riset', riset: true, belum: true, celah: [] } })))
     const r = await periksaProyek({ eko, paket: isi })
     warnings.push(...r.warnings)
     const kena = new Map(r.library.map((l) => [l.id, l]))
@@ -133,7 +133,7 @@ export function tulis({ semua, warnings }, { gagal = [], catatan = [], tanpaVers
     `SigapCVE, ${tanggal.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}. ${semua.length} diperiksa.`,
     bagian('KENA', ['kena']),
     bagian('MUNGKIN KENA, versi pastinya belum diketahui', ['mungkin']),
-    bagian('PERLU RISET, data di sini hanya 90 hari terakhir', ['riset'], (x) => x.celah.length ? rinci(x) : `- ${nama(x)}: tidak ada yang cocok, tapi belum bisa disebut aman`),
+    bagian('PERLU RISET, data di sini hanya 90 hari terakhir', ['riset'], (x) => x.celah.length ? rinci(x) : `- ${nama(x)}: ${x.belum ? 'BELUM DIPERIKSA karena sumber datanya tidak bisa diakses, coba lagi nanti' : 'tidak ada yang cocok, tapi belum bisa disebut aman'}`),
     bersih.length > 0 && `TIDAK ADA CELAH TERCATAT (${bersih.length})\n${bersih.slice(0, 60).map(nama).join(', ')}${bersih.length > 60 ? `, dan ${bersih.length - 60} lagi` : ''}`,
     tanpaVersi.length > 0 && `DIPAKAI, TAPI VERSINYA TIDAK KETEMU (${tanpaVersi.length})\n${tanpaVersi.join(', ')}`,
     gagal.length > 0 && `TIDAK TERBACA (${gagal.length})\n${gagal.map((g) => `- ${g}`).join('\n')}`,

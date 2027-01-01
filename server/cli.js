@@ -4,6 +4,7 @@ import { statSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { cek, susun, tulis } from './cek.js'
 import { pindai } from './pindai.js'
+import { catat } from './sources.js'
 import { rangkum } from './tampil.js'
 
 const BANTUAN = `SigapCVE: cek celah keamanan proyek Anda.
@@ -46,7 +47,9 @@ async function jalankan() {
     process.exitCode = 1
     return
   }
-  info(`Memeriksa ${daftar.length} library dan teknologi...`)
+  const kerja = `Memeriksa ${daftar.length} library dan teknologi...`
+  catat.kabar = (teks) => info(`${kerja} ${teks}`)
+  info(kerja)
   const hasil = await cek(daftar)
   info('')
   const lebih = { gagal, catatan, tanpaVersi, judul: argumen.length === 1 && folder(argumen[0]) ? basename(resolve(argumen[0])) : 'Hasil pemeriksaan' }
