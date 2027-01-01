@@ -5,6 +5,8 @@ import { CATALOG, tech } from '../src/tech.js'
 
 const NVD = 'https://services.nvd.nist.gov/rest/json/cves/2.0'
 const KEV = 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
+// Salinan resmi dari CISA (CC0), untuk jaringan yang ditolak cisa.gov.
+const KEV_MIRROR = 'https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json'
 const EPSS = 'https://api.first.org/data/v1/epss'
 const DAYS = 90
 const PAGE = 500
@@ -17,7 +19,7 @@ const WINDOW = 31_000
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
 
 // Sumber data kadang memutus koneksi atau membatasi permintaan, jadi coba lagi dua kali sebelum menyerah.
-export async function getJson(url, { headers = {}, body } = {}) {
+export async function getJson(url, { headers = {}, body, tries = 3 } = {}) {
   const host = new URL(url).host
   for (let attempt = 0; ; attempt++) {
     let problem
@@ -27,11 +29,11 @@ export async function getJson(url, { headers = {}, body } = {}) {
       if (res.ok) return await res.json()
       problem = `HTTP ${res.status}`
       if (res.status === 429 || res.status === 403) wait = WINDOW // tunggu sampai jatahnya pulih
-      else if (res.status < 500) attempt = 2
+      else if (res.status < 500) attempt = tries - 1
     } catch (err) {
       problem = err.cause?.code ?? err.message
     }
-    if (attempt >= 2) throw new Error(`${host}: ${problem}`)
+    if (attempt >= tries - 1) throw new Error(`${host}: ${problem}`)
     console.warn(`${host}: ${problem}, dicoba lagi dalam ${wait / 1000} detik`)
     await pause(wait)
   }
@@ -59,7 +61,7 @@ let kevCache = { at: 0, map: new Map() }
 let kevJob = null
 export async function kevMap() {
   if (Date.now() - kevCache.at < 6 * HOUR) return kevCache.map
-  kevJob ??= getJson(KEV).then((data) => {
+  kevJob ??= getJson(KEV, { tries: 1 }).catch(() => getJson(KEV_MIRROR)).then((data) => {
     kevCache = {
       at: Date.now(),
       map: new Map(data.vulnerabilities.map((v) => [v.cveID, { dateAdded: v.dateAdded, action: v.requiredAction, nama: `${v.vendorProject} ${v.product}` }]))
