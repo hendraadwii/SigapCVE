@@ -70,3 +70,9 @@ export function untukAi({ semua }, { tanpaVersi = [], gagal = [], tanggal = new 
     ragu.length > 0 && `Belum bisa dipastikan: ${ragu.slice(0, MAKS_AI).map(bersihkan).join(', ')}${ragu.length > MAKS_AI ? `, dan ${ragu.length - MAKS_AI} lagi` : ''}`
   ].filter(Boolean).join('\n\n')
 }
+
+// Dipotong sesuai lebar terminal: baris yang terlipat tidak bisa dihapus, jadi akan menumpuk.
+export function barisTunggu(teks, detik, kolom = 80) {
+  const lama = ` (${Math.floor(detik)} detik)`
+  return `${'|/-\\'[Math.floor(detik * 8) % 4]} ${teks.slice(0, Math.max(0, kolom - lama.length - 3))}${lama}`.slice(0, Math.max(0, kolom - 1))
+}

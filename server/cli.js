@@ -5,7 +5,7 @@ import { basename, resolve } from 'node:path'
 import { cek, susun, tulis } from './cek.js'
 import { pindai } from './pindai.js'
 import { catat } from './sources.js'
-import { rangkum, untukAi } from './tampil.js'
+import { barisTunggu, rangkum, untukAi } from './tampil.js'
 
 const BANTUAN = `SigapCVE: cek celah keamanan proyek Anda.
 
@@ -24,7 +24,17 @@ const folder = (x) => { try { return statSync(x).isDirectory() } catch { return 
 const semua = process.argv.slice(2)
 const argumen = semua.filter((a) => !a.startsWith('--'))
 const garis = (teks) => { const g = `── ${teks} `.padEnd(60, '─'); return process.env.NO_COLOR ? g : `\u001b[1;36m${g}\u001b[0m` }
-const info = (teks) => { if (process.stderr.isTTY) process.stderr.write(`\r\u001b[K${teks}`) }
+
+// Satu baris yang terus bergerak selama menunggu, supaya jelas perintahnya masih berjalan.
+let jam
+const info = (teks) => {
+  clearInterval(jam)
+  if (!process.stderr.isTTY) return
+  const gambar = () => process.stderr.write(`\r\u001b[K${teks && barisTunggu(teks, (performance.now() - mulai) / 1000, process.stderr.columns)}`)
+  gambar()
+  if (teks) jam = setInterval(gambar, 120).unref()
+}
+const mulai = performance.now()
 
 async function jalankan() {
   if (argumen.includes('-')) {
@@ -33,7 +43,7 @@ async function jalankan() {
     argumen.splice(argumen.indexOf('-'), 1, ...teks.split(/\r?\n/).map((b) => b.trim()).filter(Boolean))
   } else if (!argumen.length) argumen.push('.')
 
-  info('Membaca proyek...')
+  info('Membaca proyek')
   const { daftar, gagal, catatan } = susun(argumen.filter((a) => !folder(a)))
   const tanpaVersi = []
   for (const f of argumen.filter(folder)) {
@@ -48,10 +58,10 @@ async function jalankan() {
     process.exitCode = 1
     return
   }
-  const kerja = `Memeriksa ${daftar.length} library dan teknologi...`
-  catat.kabar = (teks) => info(`${kerja} ${teks}`)
-  info(kerja)
+  catat.kabar = () => info('Sumber data sedang lambat, jangan ditutup')
+  info(`Memeriksa ${daftar.length} teknologi, mohon tunggu`)
   const hasil = await cek(daftar)
+  catat.kabar = () => {} // pembaruan data di latar belakang tidak boleh menimpa hasil
   info('')
   const lebih = { gagal, catatan, tanpaVersi, judul: argumen.length === 1 && folder(argumen[0]) ? basename(resolve(argumen[0])) : 'Hasil pemeriksaan' }
   const layar = process.stdout.isTTY && !semua.includes('--detail')

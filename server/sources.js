@@ -185,7 +185,7 @@ function refresh(term, old) {
     const data = { ...result, format: FORMAT }
     if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value)
     cache.set(term, data)
-    await mkdir(DIR, { recursive: true }).then(() => writeFile(file(term), JSON.stringify(data))).catch((err) => console.warn(`Hasil tidak tersimpan di disk: ${err.message}`))
+    await mkdir(DIR, { recursive: true }).then(() => writeFile(file(term), JSON.stringify(data))).catch((err) => catat.kabar(`Hasil tidak tersimpan di disk: ${err.message}`))
     return data
   }).finally(() => running.delete(term))
   running.set(term, job)
@@ -205,11 +205,11 @@ export async function search(term) {
   // Data yang belum terlalu lama langsung dikirim sambil diperbarui di belakang layar.
   const update = refresh(term, old)
   if (age < 24 * HOUR && !VERCEL) {
-    update.catch((err) => console.error(`Penyegaran "${term}" gagal: ${err.message}`))
+    update.catch((err) => catat.kabar(`Penyegaran "${term}" gagal: ${err.message}`))
     return old
   }
   return update.catch((err) => {
-    console.error(err.message)
+    catat.kabar(err.message)
     return { ...old, warnings: [...old.warnings, 'NVD sedang tidak bisa diakses, ini data terakhir yang tersimpan'] }
   })
 }

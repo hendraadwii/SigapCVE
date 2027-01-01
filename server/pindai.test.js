@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { bacaCdn, bacaDump, bacaImage, bacaProyek, bacaSpanduk, pindai } from './pindai.js'
-import { rangkum, untukAi } from './tampil.js'
+import { barisTunggu, rangkum, untukAi } from './tampil.js'
 
 const ringkas = (list) => list.map((p) => `${p.nama}@${p.versi}`)
 
@@ -74,4 +74,11 @@ test('untukAi: berisi temuan yang sama, dibatasi, dan kosong kalau tidak ada tem
   const banyak = Array.from({ length: 35 }, (_, i) => ({ nama: `p${i}`, versi: '1.0.0', status: 'kena', severity: 'Sedang', celah: [c('CVE-1', 'Sedang')], target: '2.0.0' }))
   assert.match(untukAi({ semua: banyak }), /dan 5 lagi, lihat dengan --detail/)
   assert.equal(untukAi({ semua: [{ nama: 'z', versi: '1.0.0', status: 'bersih', celah: [] }] }), null)
+})
+
+test('barisTunggu: bergerak dan tidak pernah selebar terminal', () => {
+  assert.equal(barisTunggu('Sedang memeriksa', 12.3), '- Sedang memeriksa (12 detik)')
+  assert.notEqual(barisTunggu('a', 1)[0], barisTunggu('a', 1.13)[0])
+  for (const kolom of [5, 20, 40, 80]) assert.ok(barisTunggu('x'.repeat(200), 125, kolom).length < kolom)
+  assert.match(barisTunggu('x'.repeat(200), 125, 40), / \(125 detik\)$/)
 })
