@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import Act from './Act.vue'
 import AskAi from './AskAi.vue'
+import Cara from './Cara.vue'
 import Icon, { loadMoreIcons } from './Icon.vue'
 import List from './List.vue'
 import Logo from './Logo.vue'
@@ -227,6 +228,7 @@ onMounted(() => {
           </li>
         </ul>
       </section>
+      <Cara />
     </main>
 
     <footer>
