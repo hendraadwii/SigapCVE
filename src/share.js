@@ -15,3 +15,6 @@ export function buildProjectShare({ verdict, library }) {
   return [`*Pemeriksaan proyek*: ${verdict}`, top.join('\n')].filter(Boolean).join('\n\n')
 }
 export const whatsapp = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`
+export function buildSayaShare({ verdict, baris }) {
+  return [`*Yang saya pakai*: ${verdict}`, baris.map((b) => `- ${b.nama}: ${b.status.toLowerCase()}${b.danger ? ', sudah dipakai menyerang' : ''}${b.target ? `, perbarui ke ${b.target}` : ''}`).join('\n')].join('\n\n')
+}

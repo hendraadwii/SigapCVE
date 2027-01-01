@@ -20,6 +20,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 
 - **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak. Untuk 50-an teknologi, misalnya nginx, PHP, WordPress, dan Laravel, versinya dicocokkan dengan seluruh riwayat celah di OSV.dev. Produk lain, misalnya MikroTik, dengan CVE 90 hari terakhir.
 - **Ringkasan bahasa Indonesia.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
+- **Yang saya pakai.** Simpan teknologi dan versi yang dipakai, lalu lihat semuanya dalam satu halaman. Celah yang muncul sejak terakhir dilihat ditandai "baru". Tanpa login, daftarnya hanya ada di browser.
 - **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
 - **Periksa proyek dari terminal.** Satu perintah membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah. Bisa juga dijalankan oleh AI agent.
 - **Prioritas yang jelas.** Yang sudah dipakai menyerang ditandai merah dan berkedip.

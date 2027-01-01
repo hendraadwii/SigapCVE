@@ -2,6 +2,12 @@
 import { banding } from '../src/versi.js'
 import { jelaskan } from './ringkas.js'
 
+// CVSS 3 didahulukan. Kadang isinya "tanpa dampak sama sekali" (skor 0) padahal vektor lainnya menyebut dampak, jadi dilewati.
+export function pilihVektor(severity = []) {
+  const isi = severity.filter((s) => skorCvss3(s.score) !== 0)
+  return (isi.find((s) => s.type === 'CVSS_V3') ?? isi[0])?.score
+}
+
 // Skor dasar CVSS 3.x dihitung dari vektornya, sesuai rumus di spesifikasi FIRST.
 export function skorCvss3(vektor) {
   if (!/^CVSS:3\.[01]\//.test(vektor ?? '')) return null
@@ -53,7 +59,7 @@ export function gabungCelah(vulns, { nama, versi }, eko) {
     if (!unik.has(id) || v.id.startsWith('GHSA-')) unik.set(id, v)
   }
   return [...unik].map(([id, v]) => {
-    const vektor = v.severity?.find((s) => s.type === 'CVSS_V3')?.score ?? v.severity?.[0]?.score
+    const vektor = pilihVektor(v.severity)
     const score = skorCvss3(vektor)
     const berbahaya = v.id.startsWith('MAL-')
     const cwes = (v.database_specific?.cwe_ids ?? []).map((x) => Number(x.replace('CWE-', '')))

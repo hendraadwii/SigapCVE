@@ -61,6 +61,30 @@ summary:hover { color: var(--ink); }
 .logo { fill: currentColor; }
 .logo .accent { fill: var(--red); }
 
+/* Pintasan ke "Yang saya pakai", lalu daftarnya */
+.milik { display: flex; gap: 9px; align-items: center; min-height: 44px; font-weight: 600; }
+.milik:hover span, .milik[aria-current] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.milik b { min-width: 24px; padding: 0 9px 0 7px; background: var(--red); color: var(--ink); font-size: .94rem; line-height: 24px; text-align: center; clip-path: polygon(0 3px, 100% 0, calc(100% - 4px) 39%, 100% 61%, calc(100% - 5px) 100%, 0 100%); }
+.milik-hp { display: none; }
+.home .milik { position: absolute; top: 18px; left: calc(var(--edge) + 168px); }
+.milikku { margin-top: 14px; }
+.milikku li { display: grid; grid-template-columns: minmax(0, 1.2fr) 150px minmax(0, 1.3fr) minmax(0, .8fr) 44px; gap: 4px 22px; align-items: center; min-height: 82px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.milikku .nama { display: flex; gap: 14px; align-items: center; min-height: 48px; font-size: 1.15rem; }
+.milikku .nama .icon { width: 30px; height: 30px; }
+.milikku .nama strong { font-weight: 700; overflow-wrap: anywhere; }
+.milikku .nama:hover strong { text-decoration: underline; text-underline-offset: 5px; }
+.milikku input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #8c8c8c; border-radius: 8px; background: var(--paper); }
+.status { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
+.status strong { font-weight: 600; }
+.status b { flex-basis: 100%; color: var(--red); font-weight: 700; }
+.status small { flex-basis: 100%; color: var(--soft); font-size: .94rem; }
+.status .baru { padding: 0 14px 0 9px; background: #ff3b45; font-size: .94rem; font-weight: 700; line-height: 26px; clip-path: polygon(0 3px, 100% 0, calc(100% - 7px) 39%, calc(100% - 2px) 61%, calc(100% - 9px) 100%, 0 100%); }
+.status.tunggu { position: static; color: var(--soft); }
+.ke { display: flex; gap: 9px; align-items: center; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.buang { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--soft); }
+.buang:hover { background: var(--tint); color: var(--ink); }
+.milikku + .hint { margin-top: 16px; }
+
 /* Bidang hitam di atas: besar di halaman awal, menyusut saat hasil dibuka */
 .top { --red: #ff3b45; position: relative; z-index: 2; background: var(--ink); color: var(--paper); view-transition-name: top; }
 .picker { view-transition-name: cari; }
@@ -186,7 +210,8 @@ summary:hover { color: var(--ink); }
 .options .custom { grid-column: 1 / -1; font-weight: 600; }
 
 /* Halaman hasil */
-.result .top { display: grid; grid-template-columns: auto minmax(0, 460px); gap: 34px 24px; align-items: center; justify-content: space-between; padding: 16px var(--edge) 34px; }
+.result .milik { justify-self: end; }
+.result .top { display: grid; grid-template-columns: auto 1fr minmax(0, 460px); gap: 34px 24px; align-items: center; justify-content: space-between; padding: 16px var(--edge) 34px; }
 .result .picker form { height: 48px; padding: 0 16px; }
 .result .picker input { font-size: 1.0625rem; }
 main { padding: 0 var(--edge) 40px; }
@@ -354,8 +379,20 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
   .home h1 { margin-bottom: 26px; font-size: clamp(3rem, 15.5vw, 5.6rem); }
   .mark .logo { top: -26px; right: -34px; height: min(50%, 230px); transform: none; }
   /* Pilihan cepat satu baris, digeser ke samping sampai tepi layar */
-  .quick { padding-top: 40px; }
-  .file { width: 100%; }
+  .quick { gap: 8px; padding-top: 40px; }
+  .file, .milik-hp { display: flex; width: 100%; }
+  .milik-hp { --a: #ff3b45; --b: var(--ink); }
+  .home .milik { display: none; }
+  .result .milik { order: 1; }
+  .result .milik span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .result .milik .icon { width: 25px; height: 25px; }
+  .result .verdict { order: 2; }
+  .milikku li { grid-template-columns: minmax(0, 1fr) 112px 32px; gap: 6px 10px; padding: 14px 0; }
+  .milikku .nama .icon { width: 26px; height: 26px; }
+  .status { grid-row: 2; grid-column: 1 / -1; }
+  .ke { grid-row: 3; grid-column: 1 / -1; }
+  .ke:empty { display: none; }
+  .buang { width: 32px; }
   .attacked li:nth-child(4) { display: none; }
   .often { flex-wrap: nowrap; gap: 17px; width: 100vw; margin: 0 calc(var(--edge) * -1); padding: 0 var(--edge); overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
   .often button { flex: none; }
@@ -384,7 +421,7 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
   .panel, .home .panel { position: static; flex: 1; max-height: none; padding: 4px 20px 40px; border: 0; border-radius: 0; box-shadow: none; overscroll-behavior: contain; }
   .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .options button { min-height: 50px; }
-  .result .top { grid-template-columns: auto minmax(0, 1fr); gap: 22px 14px; padding-top: 10px; padding-bottom: 24px; }
+  .result .top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px 14px; padding-top: 10px; padding-bottom: 24px; }
   .result .brand { font-size: 0; gap: 0; }
   .list { margin-top: 14px; }
   .verdict { grid-template-columns: 1fr; }
