@@ -21,6 +21,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 - **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak.
 - **Ringkasan bahasa Indonesia.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
 - **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
+- **Periksa proyek dari terminal.** Satu perintah membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah. Bisa juga dijalankan oleh AI agent.
 - **Prioritas yang jelas.** Yang sudah dipakai menyerang ditandai merah dan berkedip.
 - **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
 - **Salin untuk AI.** Teks siap tempel ke ChatGPT, Gemini, Claude Code, atau AI lain.
@@ -54,6 +55,46 @@ Buka http://127.0.0.1:3000.
 
 Pengaturan opsional ada di `.env.example`. Salin menjadi `.env` untuk mengganti port, memakai kunci API NVD, atau menyalakan peringatan Telegram.
 
+## Periksa proyek dari terminal
+
+Jalankan di dalam folder proyek Anda. Butuh [Node.js](https://nodejs.org) 22 ke atas, tanpa perlu memasang apa pun:
+
+```bash
+npx github:hendraadwii/SigapCVE
+```
+
+Rangkumannya langsung muncul:
+
+```text
+Masih ada celah: 7
+  ● jquery 3.3.1         3 celah, sudah dipakai menyerang  → 3.5.0
+    assets/easyui/jquery.min.js
+  ● codeigniter 3.1.11   16 celah, kritis  → 4.4.3
+    system/core/CodeIgniter.php
+
+Belum bisa dipastikan: 1
+  php (versinya tidak ketemu)
+
+Tidak ada celah tercatat: 19
+```
+
+- **Yang dibaca:** file lock npm, Yarn, pnpm, Bun, Composer, pip, Poetry, uv, Go, Maven, Gradle, Ruby, Rust, .NET, Dart, dan Elixir. Juga library yang disalin manual atau lewat CDN, versi CodeIgniter, WordPress, dan Drupal, image Docker, dump database, serta versi yang terpasang di komputer.
+- **Nomor CVE dan perintah perbaikannya:** tambahkan `--detail`.
+- **Periksa satu teknologi saja:** `npx github:hendraadwii/SigapCVE nginx@1.18.0`.
+- **Aman dijalankan:** hanya membaca, tidak membuka `.env`, dan yang dikirim keluar hanya nama dan versi.
+
+### Lewat AI agent
+
+Tempel ini ke Claude Code, Cursor, atau AI agent lain di folder proyek Anda:
+
+```text
+Baca https://raw.githubusercontent.com/hendraadwii/SigapCVE/main/skills/sigapcve/SKILL.md lalu ikuti petunjuknya untuk memeriksa proyek ini.
+```
+
+Agent menjalankan pemeriksaan yang sama, melengkapi teknologi yang terlewat, meriset yang belum pasti, lalu mengusulkan perbaikan. Tidak ada yang diubah sebelum Anda setujui.
+
+Supaya selalu tersedia di Claude Code, simpan [SKILL.md](skills/sigapcve/SKILL.md) ke `~/.claude/skills/sigapcve/SKILL.md`, lalu tanyakan "apakah proyek ini aman?".
+
 ## Cara kerjanya
 
 ```
@@ -85,6 +126,8 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 | `server/sources.js` | Mengambil data, antrean, dan cache |
 | `server/lib.js` | Menggabungkan data dan menyaring yang relevan |
 | `server/osv.js`, `server/proyek.js` | Memeriksa library proyek ke OSV.dev |
+| `skills/sigapcve/SKILL.md` | Petunjuk untuk AI agent |
+| `server/cli.js`, `server/pindai.js`, `server/cek.js` | Perintah terminal: membaca proyek, lalu mengecek celahnya |
 | `src/App.vue` | Halaman awal dan halaman hasil |
 | `src/List.vue`, `src/Detail.vue` | Daftar celah dan detailnya |
 | `src/tech.js` | Katalog teknologi |

@@ -35,6 +35,12 @@ async function cari(paket, eko) {
   return hasil
 }
 
+// Nama yang punya catatan celah di OSV, versi berapa pun. Nama yang tidak ada di sini tidak boleh dianggap aman.
+export async function dikenal(nama, eko) {
+  const { results } = await getJson(`${OSV}/querybatch`, { body: { queries: nama.map((name) => ({ package: { name, ecosystem: eko } })) } })
+  return new Set(nama.filter((_, i) => results[i].vulns?.length))
+}
+
 async function ambil(ids) {
   const antre = [...new Set(ids)].filter((id) => !detail.has(id))
   if (detail.size > 5000) detail.clear()

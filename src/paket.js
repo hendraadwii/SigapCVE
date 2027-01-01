@@ -91,5 +91,6 @@ export function perintah({ nama, target, langsung, dev }, eko) {
   if (!target) return null
   if (eko === 'PyPI') return `pip install "${nama}>=${target}"`
   if (eko === 'Packagist') return langsung ? `composer require ${dev ? '--dev ' : ''}${nama}:^${target} -W` : `composer update ${nama} -W`
+  if (eko !== 'npm') return null
   return langsung ? `npm install ${dev ? '-D ' : ''}${nama}@${target}` : `npm update ${nama}`
 }

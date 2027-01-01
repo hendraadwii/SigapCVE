@@ -61,7 +61,7 @@ export function gabungCelah(vulns, { nama, versi }, eko) {
       id,
       published: v.published ?? v.modified,
       score,
-      severity: berbahaya ? 'Kritis' : TINGKAT[v.database_specific?.severity] ?? (score === null ? 'Belum dinilai' : dariSkor(score)),
+      severity: berbahaya ? 'Kritis' : TINGKAT[String(v.database_specific?.severity).toUpperCase()] ?? (score === null ? 'Belum dinilai' : dariSkor(score)),
       ...jelaskan(berbahaya ? [506] : cwes, `${v.summary ?? ''} ${v.details ?? ''}`, vektor),
       berbahaya,
       perbaikan: perbaikan(v, nama, versi, eko),
