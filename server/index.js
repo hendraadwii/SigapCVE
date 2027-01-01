@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
+import { layak, penghitung } from './kunjungan.js'
 import { cleanTerm } from './lib.js'
 import { bersihkan, periksaProyek } from './proyek.js'
 import { latest, search } from './sources.js'
@@ -20,6 +21,8 @@ function json(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...(zip && { 'Content-Encoding': 'gzip' }) })
   res.end(zip ? gzipSync(JSON.stringify(body)) : JSON.stringify(body))
 }
+
+const kunjungan = penghitung(new URL('../data/kunjungan.json', import.meta.url))
 
 const MAX_BODY = 512 * 1024
 async function readJson(req) {
@@ -53,6 +56,15 @@ createServer(async (req, res) => {
     } catch (err) {
       console.error(err.message)
       return json(res, 502, { error: 'OSV.dev tidak bisa dihubungi. Coba lagi sebentar.' })
+    }
+  }
+
+  if (url.pathname === '/api/kunjungan') {
+    try {
+      return json(res, 200, { total: await (req.method === 'POST' && layak(req.headers) ? kunjungan.tambah() : kunjungan.total()) })
+    } catch (err) {
+      console.error(`Penghitung kunjungan: ${err.message}`)
+      return json(res, 503, { error: 'Jumlah kunjungan sedang tidak tersedia.' })
     }
   }
 

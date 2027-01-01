@@ -26,7 +26,18 @@ function ganti(list) {
   try { localStorage.setItem(KEY, JSON.stringify(saya.value)) } catch { /* penyimpanan browser dimatikan atau penuh */ }
 }
 export const cari = (x) => saya.value.find((y) => kunci(y) === kunci(x))
-export const simpan = (x) => ganti([...saya.value, x])
+export const simpan = (...x) => ganti([...saya.value, ...x])
+export const kosongkan = () => ganti([])
+
+// Daftar di dalam tautan ditaruh setelah tanda #, bagian yang tidak pernah dikirim browser ke server.
+export const keTautan = (list) => `#${new URLSearchParams(list.map((x) => ['x', [x.term, x.versi, x.produk].join('|')]))}`
+export const dariTautan = (hash) => bersihkan(new URLSearchParams(hash.replace(/^#/, '')).getAll('x').map((x) => {
+  const [term, versi, ...produk] = x.split('|')
+  return { term, versi, produk: produk.join('|') }
+}))
+
+export const CONTOH = [['nginx', 'nginx', '1.18.0'], ['php', 'PHP', '8.1.0'], ['mikrotik', 'MikroTik RouterOS', '7.20.0'], ['laravel', 'Laravel', '12.74.0']]
+  .map(([term, produk, versi]) => ({ term, produk, versi, tahu: null }))
 export const hapus = (x) => ganti(saya.value.filter((y) => kunci(y) !== kunci(x)))
 export const gantiVersi = (x, versi) => ganti(saya.value.map((y) => kunci(y) === kunci(x) ? { ...y, versi, tahu: null } : y))
 // Celah yang sudah dilihat tidak lagi ditandai baru.

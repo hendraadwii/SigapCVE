@@ -2,7 +2,7 @@
 import { urgency } from './prompt.js'
 
 // Alamat komputer sendiri tidak bisa dibuka orang lain, jadi tidak ikut dikirim.
-const lokal = (host) => /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(host)
+export const lokal = (host) => /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(host)
 
 export function buildShare({ label, versi = '', verdict, items, url }) {
   const top = [...items].sort(urgency).slice(0, 3).map((c) =>

@@ -79,6 +79,20 @@ async function loadAttacked() {
   } catch { /* bagian ini pelengkap, halaman tetap bisa dipakai tanpanya */ }
 }
 
+// Satu browser dihitung sekali sehari. Angkanya baru ditampilkan setelah cukup banyak.
+const MIN_KUNJUNGAN = 50
+const kunjungan = ref(0)
+async function hitungKunjungan() {
+  const KUNCI = 'sigapcve.hadir', hari = new Date().toLocaleDateString('sv-SE')
+  try {
+    const baru = localStorage.getItem(KUNCI) !== hari
+    const res = await fetch('/api/kunjungan', { method: baru ? 'POST' : 'GET' })
+    if (!res.ok) return
+    kunjungan.value = (await res.json()).total
+    if (baru) localStorage.setItem(KUNCI, hari)
+  } catch { /* pelengkap saja */ }
+}
+
 // Versi dan produk ikut di alamat, supaya hasilnya bisa dibagikan.
 function readVersion() {
   const url = new URLSearchParams(location.search)
@@ -214,6 +228,7 @@ onMounted(() => {
   else if (recent.value.some((t) => !tech(t).popular)) loadMoreIcons()
   addEventListener('popstate', () => show(fromUrl()))
   loadAttacked()
+  hitungKunjungan()
   setInterval(() => { load(true); loadAttacked() }, 60 * 60_000)
 })
 </script>
@@ -274,6 +289,7 @@ onMounted(() => {
         <p>Hasil pencarian berisi CVE 90 hari terakhir. Cek versi dan file proyek memakai seluruh riwayat di OSV.dev.</p>
         <p lang="en">This product uses the NVD API but is not endorsed or certified by the NVD.</p>
       </details>
+      <p v-if="kunjungan >= MIN_KUNJUNGAN" class="kunjungan">Dikunjungi {{ kunjungan.toLocaleString('id-ID') }} kali</p>
       <p class="by" aria-label="Pembuat">
         <a href="https://github.com/hendraadwii" target="_blank" rel="noopener"><Icon name="github" />hendraadwii</a>
         <a href="https://www.instagram.com/dwzchys_" target="_blank" rel="noopener"><Icon name="instagram" />dwzchys_</a>

@@ -4,9 +4,10 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Act from './Act.vue'
 import Icon, { loadMoreIcons } from './Icon.vue'
 import Logo from './Logo.vue'
+import Pindah from './Pindah.vue'
 import Report from './Report.vue'
 import { nilaiVersi, pakaiRiwayat } from './nilai.js'
-import { baru, gantiVersi, hapus, kunci, saya, tandai } from './saya.js'
+import { baru, cari, CONTOH, dariTautan, gantiVersi, hapus, kosongkan, kunci, MAKS, saya, simpan, tandai } from './saya.js'
 import { buildSayaShare, whatsapp } from './share.js'
 import { tech } from './tech.js'
 import { baca } from './versi.js'
@@ -14,6 +15,20 @@ import { baca } from './versi.js'
 const emit = defineEmits(['buka'])
 const hasil = reactive({}) // kunci: hasil nilaiVersi
 const laporan = ref(null)
+const pindah = ref(null)
+
+// Daftar dari tautan tidak langsung masuk. Pemiliknya memilih dulu.
+const kiriman = ref([])
+function bacaKiriman() {
+  const list = dariTautan(location.hash).filter((x) => !cari(x))
+  if (location.hash) history.replaceState(null, '', '?saya')
+  if (list.length) kiriman.value = list.slice(0, MAKS - saya.value.length)
+}
+function terima() {
+  simpan(...kiriman.value)
+  kiriman.value = []
+}
+const contoh = computed(() => saya.value.length === CONTOH.length && CONTOH.every(cari))
 
 async function ambil(url) {
   try {
@@ -38,11 +53,13 @@ function periksaSemua(daftar) {
 watch(saya, (list) => periksaSemua(list.filter((x) => !(kunci(x) in hasil))))
 let jam
 onMounted(() => {
-  if (saya.value.some((x) => !tech(x.term).popular)) loadMoreIcons()
+  bacaKiriman()
+  addEventListener('hashchange', bacaKiriman)
+  if ([...saya.value, ...kiriman.value].some((x) => !tech(x.term).popular)) loadMoreIcons()
   periksaSemua(saya.value)
   jam = setInterval(() => periksaSemua(saya.value), 60 * 60_000)
 })
-onBeforeUnmount(() => clearInterval(jam))
+onBeforeUnmount(() => { clearInterval(jam); removeEventListener('hashchange', bacaKiriman) })
 
 const urutan = (h) => !h ? 3 : h.danger ? 0 : h.kena ? 1 : h.error || h.cek ? 2 : 4
 const daftar = computed(() => saya.value.map((x) => ({ x, id: kunci(x), h: hasil[kunci(x)] }))
@@ -86,17 +103,24 @@ const share = computed(() => whatsapp(buildSayaShare({ verdict: verdict.value.te
   <section class="band">
     <div class="verdict" aria-live="polite">
       <p class="who"><Icon name="bookmark" />Yang saya pakai</p>
-      <template v-if="saya.length">
+      <template v-if="kiriman.length">
+        <h1>Tambahkan {{ kiriman.length }} teknologi?</h1>
+        <p>Dari tautan yang Anda buka: {{ kiriman.map((x) => `${x.produk} ${x.versi}`).join(', ') }}.</p>
+        <p class="pilih"><button class="solid" @click="terima">Tambahkan</button><button class="ghost" @click="kiriman = []">Abaikan</button></p>
+      </template>
+      <template v-else-if="saya.length">
         <h1><i v-if="danger && !sibuk" class="dot" />{{ verdict.text }}</h1>
         <p>{{ verdict.note }}</p>
         <div v-if="!sibuk" class="acts">
           <Act icon="whatsapp" :href="share">Bagikan</Act>
           <Act icon="printer" @click="laporan.cetak()">Cetak</Act>
+          <Act icon="external-link" @click="pindah.buka()">Pindahkan</Act>
         </div>
       </template>
       <template v-else>
         <h1>Belum ada yang disimpan</h1>
         <p>Cari teknologinya, tulis versi Anda, lalu tekan Simpan. Semuanya akan terkumpul di sini dan diperiksa ulang setiap dibuka.</p>
+        <p class="pilih"><button class="solid" @click="simpan(...CONTOH)">Pakai contoh</button></p>
       </template>
     </div>
   </section>
@@ -115,7 +139,9 @@ const share = computed(() => whatsapp(buildSayaShare({ verdict: verdict.value.te
         <button class="buang" :aria-label="`Hapus ${x.produk} ${x.versi}`" @click="hapus(x)"><Icon name="x" /></button>
       </li>
     </ul>
-    <p class="hint">Sudah memperbarui? Ganti nomor versinya di sini. Daftar ini hanya tersimpan di browser Anda.</p>
+    <p v-if="contoh" class="hint">Ini hanya contoh. Coba ganti salah satu nomor versinya, atau <button class="link" @click="kosongkan">hapus contoh ini</button></p>
+    <p v-else class="hint">Sudah memperbarui? Ganti nomor versinya di sini. Daftar ini hanya tersimpan di browser Anda.</p>
   </main>
+  <Pindah ref="pindah" />
   <Report v-if="saya.length" ref="laporan" judul="Yang saya pakai" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Teknologi', 'Versi sekarang', 'Hasil', 'Perbarui ke']" :baris="baris" :maks="30" :terlewat="0" sumber="OSV.dev, NVD, CISA KEV, dan FIRST EPSS" />
 </template>
