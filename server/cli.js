@@ -5,7 +5,7 @@ import { basename, resolve } from 'node:path'
 import { cek, susun, tulis } from './cek.js'
 import { pindai } from './pindai.js'
 import { catat } from './sources.js'
-import { rangkum } from './tampil.js'
+import { rangkum, untukAi } from './tampil.js'
 
 const BANTUAN = `SigapCVE: cek celah keamanan proyek Anda.
 
@@ -23,6 +23,7 @@ Hanya membaca, tidak mengubah apa pun. Yang dikirim keluar hanya nama dan versi.
 const folder = (x) => { try { return statSync(x).isDirectory() } catch { return false } }
 const semua = process.argv.slice(2)
 const argumen = semua.filter((a) => !a.startsWith('--'))
+const garis = (teks) => { const g = `── ${teks} `.padEnd(60, '─'); return process.env.NO_COLOR ? g : `\u001b[1;36m${g}\u001b[0m` }
 const info = (teks) => { if (process.stderr.isTTY) process.stderr.write(`\r\u001b[K${teks}`) }
 
 async function jalankan() {
@@ -53,8 +54,11 @@ async function jalankan() {
   const hasil = await cek(daftar)
   info('')
   const lebih = { gagal, catatan, tanpaVersi, judul: argumen.length === 1 && folder(argumen[0]) ? basename(resolve(argumen[0])) : 'Hasil pemeriksaan' }
+  const layar = process.stdout.isTTY && !semua.includes('--detail')
   // AI agent dan file tidak memakai terminal, jadi langsung mendapat versi lengkapnya.
-  console.log(process.stdout.isTTY && !semua.includes('--detail') ? rangkum(hasil, { ...lebih, warna: !process.env.NO_COLOR }) : semua.includes('--ringkas') ? rangkum(hasil, { ...lebih, warna: false }) : tulis(hasil, lebih))
+  console.log(layar ? rangkum(hasil, { ...lebih, warna: !process.env.NO_COLOR }) : semua.includes('--ringkas') ? rangkum(hasil, { ...lebih, warna: false }) : tulis(hasil, lebih))
+  const ai = layar && untukAi(hasil, lebih)
+  if (ai) console.log(`\n${garis('Mau dibantu AI? Salin teks di bawah ini')}\n\n${ai}\n\n${garis('Sampai sini')}`)
 }
 
 if (semua.includes('--help') || semua.includes('-h')) console.log(BANTUAN)

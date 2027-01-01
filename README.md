@@ -57,6 +57,7 @@ npx github:hendraadwii/SigapCVE
 
 <p align="center"><img src="docs/readme/terminal.svg" alt="Hasil di terminal: 7 library dan teknologi diperiksa, 6 masih punya celah, 2 di antaranya sudah dipakai menyerang" width="100%"></p>
 
+- **Mau dibantu AI?** Di akhir hasilnya ada teks siap tempel yang sudah berisi temuannya.
 - **Nomor CVE dan perintah perbaikannya:** tambahkan `--detail`.
 - **Periksa satu teknologi saja:** `npx github:hendraadwii/SigapCVE nginx@1.18.0`.
 - **Aman dijalankan:** hanya membaca, tidak membuka `.env`, dan yang dikirim keluar hanya nama dan versi.

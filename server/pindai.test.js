@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { bacaCdn, bacaDump, bacaImage, bacaProyek, bacaSpanduk, pindai } from './pindai.js'
-import { rangkum } from './tampil.js'
+import { rangkum, untukAi } from './tampil.js'
 
 const ringkas = (list) => list.map((p) => `${p.nama}@${p.versi}`)
 
@@ -59,4 +59,19 @@ test('pindai: file lock didahulukan, node_modules dan .env tidak dibaca', async 
 test('rangkum: yang belum pasti tidak dihitung aman', () => {
   const teks = rangkum({ warnings: [], semua: [{ nama: 'a', versi: '1.0.0', status: 'kena', attack: true, celah: [{}], target: '1.0.1', dari: ['x.lock'] }, { nama: 'mysql', versi: '8.0.20', status: 'riset', celah: [] }, { nama: 'b', versi: '1.0.0', status: 'bersih', celah: [] }] }, { judul: 'uji', tanpaVersi: ['php'], warna: false })
   for (const pola of [/1 sudah dipakai menyerang/, /Masih ada celah: 1\n {2}a 1\.0\.0 {2}sudah dipakai menyerang/, /→ 1\.0\.1/, /Belum bisa dipastikan: 2\n {2}mysql 8\.0\.20\n {2}php/, /Tidak ada celah tercatat: 1/]) assert.match(teks, pola)
+})
+
+test('untukAi: berisi temuan yang sama, dibatasi, dan kosong kalau tidak ada temuan', () => {
+  const c = (id, severity) => ({ id, severity, score: null })
+  const teks = untukAi({ semua: [
+    { nama: 'b', versi: '2.0.0', status: 'kena', severity: 'Tinggi', celah: [c('CVE-9', 'Tinggi')], target: null },
+    { nama: 'a\u001b[31m', versi: '1.0.0', status: 'kena', severity: 'Kritis', attack: true, celah: [c('CVE-4', 'Rendah'), c('CVE-1', 'Kritis'), c('CVE-2', 'Kritis'), c('CVE-3', 'Tinggi')], target: '1.0.1', dari: ['x.lock', 'y.lock'] },
+    { nama: 'mysql', versi: '8.0.20', status: 'riset', celah: [] }
+  ] }, { tanpaVersi: ['php'] })
+  assert.match(teks, /- a\[31m 1\.0\.0 \(x\.lock dan 1 file lain\): kritis, 4 celah, SUDAH DIPAKAI MENYERANG, perbarui ke 1\.0\.1, contoh: CVE-1, CVE-2, CVE-3\n- b 2\.0\.0: tinggi, 1 celah, versi perbaikan tidak tercatat, contoh: CVE-9/)
+  assert.match(teks, /Belum bisa dipastikan: mysql 8\.0\.20, php \(versinya tidak ketemu\)/)
+  assert.doesNotMatch(teks, /\u001b/)
+  const banyak = Array.from({ length: 35 }, (_, i) => ({ nama: `p${i}`, versi: '1.0.0', status: 'kena', severity: 'Sedang', celah: [c('CVE-1', 'Sedang')], target: '2.0.0' }))
+  assert.match(untukAi({ semua: banyak }), /dan 5 lagi, lihat dengan --detail/)
+  assert.equal(untukAi({ semua: [{ nama: 'z', versi: '1.0.0', status: 'bersih', celah: [] }] }), null)
 })
