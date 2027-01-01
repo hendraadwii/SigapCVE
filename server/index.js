@@ -12,7 +12,7 @@ import { startAlerts } from './telegram.js'
 import { tech } from '../src/tech.js'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.pdf': 'application/pdf' }
 const PORT = Number(process.env.PORT) || 3000
 const HOST = process.env.HOST || '127.0.0.1'
 

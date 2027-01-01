@@ -11,6 +11,7 @@ import Project from './Project.vue'
 import Report from './Report.vue'
 import Saya from './Saya.vue'
 import Versi from './Versi.vue'
+import PANDUAN from '../docs/Panduan-SigapCVE.pdf?url'
 import { ago, fix, grade, skorTertinggi } from './cve.js'
 import { nilaiVersi, pakaiRiwayat, pilihan, tentang } from './nilai.js'
 import { cari, hapus, MAKS, saya, simpan, tandai } from './saya.js'
@@ -238,7 +239,10 @@ onMounted(() => {
     <header class="top">
       <div v-if="!term && !page" class="mark"><Logo /></div>
       <button class="brand" @click="home"><Logo />SigapCVE</button>
-      <button class="milik" :aria-current="page === 'saya' ? 'page' : undefined" @click="openPage('saya')"><Icon name="bookmark" /><span>Yang saya pakai</span><b v-if="saya.length">{{ saya.length }}</b></button>
+      <nav class="pintas">
+        <button class="milik" :aria-current="page === 'saya' ? 'page' : undefined" @click="openPage('saya')"><Icon name="bookmark" /><span>Yang saya pakai</span><b v-if="saya.length">{{ saya.length }}</b></button>
+        <a class="milik panduan" :href="PANDUAN" target="_blank" rel="noopener"><Icon name="book" /><span>Panduan PDF</span></a>
+      </nav>
       <h1 v-if="!term && !page">Cek celah keamanan</h1>
       <Picker :term="term ?? undefined" :recent="recent.filter((t) => t !== term)" @pick="pick" />
       <div v-if="term" class="verdict" aria-live="polite">
@@ -271,6 +275,7 @@ onMounted(() => {
         </p>
         <Act class="file" icon="file-search" @click="openPage('proyek')">Periksa file proyek</Act>
         <Act class="milik-hp" icon="bookmark" @click="openPage('saya')">Yang saya pakai</Act>
+        <Act class="milik-hp" icon="book" :href="PANDUAN">Panduan PDF</Act>
       </div>
       <section v-if="attacked.length" class="attacked">
         <h2><i class="dot" />Baru dipakai menyerang</h2>
