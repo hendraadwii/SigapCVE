@@ -16,7 +16,7 @@ export function bersihkan(body) {
 }
 
 // Nomor celah untuk tiap library, dengan urutan yang sama.
-async function cari(paket, eko) {
+export async function cari(paket, eko) {
   const hasil = paket.map(() => [])
   let tanya = paket.map((p, i) => ({ i, query: { package: { name: p.nama, ecosystem: eko }, version: p.versi } }))
   for (let putaran = 0; tanya.length && putaran < 5; putaran++) {

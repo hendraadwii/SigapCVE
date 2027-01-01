@@ -18,7 +18,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 
 ## Fitur
 
-- **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak.
+- **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak. Untuk 50-an teknologi, misalnya nginx, PHP, WordPress, dan Laravel, versinya dicocokkan dengan seluruh riwayat celah di OSV.dev. Produk lain, misalnya MikroTik, dengan CVE 90 hari terakhir.
 - **Ringkasan bahasa Indonesia.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
 - **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
 - **Periksa proyek dari terminal.** Satu perintah membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah. Bisa juga dijalankan oleh AI agent.
@@ -134,7 +134,7 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 
 ## Batasan
 
-- Mencakup CVE yang terbit 90 hari terakhir, ditambah celah lama yang baru dipakai menyerang.
+- Hasil pencarian mencakup CVE yang terbit 90 hari terakhir, ditambah celah lama yang baru dipakai menyerang.
 - Paling banyak 500 CVE terbaru yang diperiksa per teknologi.
 - `package.json` dan `composer.json` hanya mencantumkan rentang versi, jadi yang dihitung versi terendahnya. File lock memberi hasil yang pasti.
 - Pencarian memakai kata kunci, jadi bisa ada yang terlewat atau kurang relevan.

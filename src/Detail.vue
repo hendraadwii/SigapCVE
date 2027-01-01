@@ -29,7 +29,7 @@ const persen = computed(() => (props.c.epss * 100).toFixed(1).replace('.', ','))
     </div>
     <div v-else class="update">
       <ul><li>Pasang versi terbaru</li></ul>
-      <p>Versi perbaikannya tidak disebutkan di NVD.</p>
+      <p>Versi perbaikannya tidak disebutkan di sumbernya.</p>
     </div>
 
     <p>{{ c.arti }}</p>
@@ -56,7 +56,7 @@ const persen = computed(() => (props.c.epss * 100).toFixed(1).replace('.', ','))
 
     <p class="actions">
       <button class="link" @click="emit('ask', [c])"><Icon name="copy" />Salin untuk AI</button>
-      <a class="link" :href="`https://nvd.nist.gov/vuln/detail/${c.id}`" target="_blank" rel="noopener"><Icon name="external-link" />Sumber di NVD</a>
+      <a class="link" :href="c.id.startsWith('CVE-') ? `https://nvd.nist.gov/vuln/detail/${c.id}` : c.sumber" target="_blank" rel="noopener"><Icon name="external-link" />Sumber di {{ c.id.startsWith('CVE-') ? 'NVD' : 'OSV.dev' }}</a>
     </p>
   </article>
 </template>

@@ -1,6 +1,7 @@
 // Mengecek daftar "nama@versi" untuk AI agent. Library dan teknologi umum ke OSV.dev (seluruh riwayat), sisanya ke NVD (90 hari).
 import { existsSync, readFileSync } from 'node:fs'
 import { bacaFile, perintah } from '../src/paket.js'
+import { riwayat } from '../src/riwayat.js'
 import { tech } from '../src/tech.js'
 import { baca, daftarProduk, periksa } from '../src/versi.js'
 import { cleanTerm } from './lib.js'
@@ -22,6 +23,8 @@ export function bacaBaris(tulisan) {
   if (!/^\d[\w.+-]{0,63}$/.test(versi)) return null
   if (eko) return /^@?[a-z0-9][\w.:/+-]{0,213}$/i.test(nama) ? { eko, nama, versi, pasti: true, langsung: true } : null
   const term = cleanTerm(nama)
+  const [jenis, paket] = riwayat(term) ?? []
+  if (jenis && jenis !== 'Bitnami') return { eko: jenis, nama: paket, versi, pasti: versi.split('.').length > 2, langsung: true }
   return term && { eko: null, nama: ALIAS[term] ?? term, versi, pasti: versi.split('.').length > 2 || /^postgres/.test(term) }
 }
 

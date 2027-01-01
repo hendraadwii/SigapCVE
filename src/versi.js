@@ -77,9 +77,19 @@ function termasuk(v, [, dari, op, sampai]) {
   return b.bagian.length < 3 && awalan(v, b.bagian) ? null : false
 }
 
+// F5 menulis "1.9.5 sampai seterusnya" di samping "1.30.0 sampai sebelum 1.30.7". Versi yang sudah melewati
+// perbaikan di serinya, atau perbaikan yang tertinggi, tidak lagi ikut rentang yang terbuka itu.
+function sudahDiperbaiki(v, dari, isi) {
+  const awal = dari ? baca(dari)?.bagian : []
+  const batas = awal ? isi.filter((x) => x[0] === 'a' && x[2] === '<').map((x) => baca(x[3])?.bagian).filter((b) => b && bandingBagian(b, awal) > 0) : []
+  if (!batas.length) return false
+  const lewat = (b) => bandingBagian(v, b) >= 0
+  return batas.every(lewat) || batas.some((b) => b.length > 2 && lewat(b) && awalan(v, b.slice(0, -1)))
+}
+
 function nilai(v, { d, isi }) {
   const kena = { a: [], u: [], '?': [] }
-  for (const x of isi) kena[x[0]].push(termasuk(v, x))
+  for (const x of isi) kena[x[0]].push(termasuk(v, x) && !(x[0] === 'a' && x[2] === '*' && sudahDiperbaiki(v, x[1], isi)))
   const a = kena.a.includes(true), u = kena.u.includes(true)
   if (a && u) return 'cek'
   if (u) return 'aman'

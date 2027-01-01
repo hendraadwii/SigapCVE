@@ -66,3 +66,9 @@ test('pilihan produk: buatan pihak lain dipisah, yang tidak terkait dihilangkan'
     { utama: ['F5 NGINX Open Source', 'F5 NGINX Plus', 'nginx-ui'], lain: [] })
   assert.deepEqual(daftarProduk(items({ stdlib: 3 }), { term: 'golang', label: 'Go' }), { utama: ['stdlib'], lain: [] })
 })
+
+test('rentang terbuka di samping versi perbaikan: yang sudah diperbarui tidak disebut kena', () => {
+  const f5 = data('?', { version: '1.31.0', lessThan: '1.31.9' }, { version: '1.30.0', lessThan: '1.30.7' }, { version: '1.9.5', lessThan: '*' })
+  uji(f5, { '1.18.0': 'kena', '1.30.6': 'kena', '1.30.7': 'aman', '1.30.9': 'aman', '1.31.8': 'kena', '1.31.9': 'aman', '1.32.0': 'aman', '1.9.4': 'aman', '1.30': 'cek' })
+  uji(data('?', { version: '1.0.0', lessThan: '1.5.0' }, { version: '2.0.0', lessThan: '*' }), { '1.6.0': 'aman', '2.1.0': 'kena' })
+})

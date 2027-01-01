@@ -6,7 +6,9 @@ import { gzipSync } from 'node:zlib'
 import { cleanTerm } from './lib.js'
 import { bersihkan, periksaProyek } from './proyek.js'
 import { latest, search } from './sources.js'
+import { riwayatVersi } from './riwayat.js'
 import { startAlerts } from './telegram.js'
+import { tech } from '../src/tech.js'
 
 const DIST = fileURLToPath(new URL('../dist', import.meta.url))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }
@@ -40,6 +42,17 @@ createServer(async (req, res) => {
     } catch (err) {
       console.error(err.message)
       return json(res, 502, { error: err.message.includes('429') ? 'NVD sedang membatasi permintaan. Tunggu sekitar 30 detik, lalu coba lagi.' : 'NVD tidak bisa dihubungi. Coba lagi sebentar.' })
+    }
+  }
+
+  if (url.pathname === '/api/versi') {
+    const term = cleanTerm(url.searchParams.get('q'))
+    try {
+      const hasil = term && await riwayatVersi(term, url.searchParams.get('versi'), tech(term).label)
+      return hasil ? json(res, 200, hasil) : json(res, 400, { error: 'Teknologi atau nomor versinya tidak bisa diperiksa.' })
+    } catch (err) {
+      console.error(err.message)
+      return json(res, 502, { error: 'OSV.dev tidak bisa dihubungi. Coba lagi sebentar.' })
     }
   }
 

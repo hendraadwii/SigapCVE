@@ -11,6 +11,8 @@ import Project from './Project.vue'
 import Report from './Report.vue'
 import Versi from './Versi.vue'
 import { ago, fix, grade, shortDate, skorTertinggi, time } from './cve.js'
+import { urgency } from './prompt.js'
+import { batasVersi, gabungRiwayat, produkSama, riwayat } from './riwayat.js'
 import { buildShare, whatsapp } from './share.js'
 import { tech } from './tech.js'
 import { baca, daftarProduk, periksa } from './versi.js'
@@ -120,13 +122,55 @@ const found = computed(() => (data.value?.items ?? []).filter((c) => c.about))
 // Cek versi: chosen kosong berarti produk yang paling sering muncul.
 const versi = ref('')
 const chosen = ref('')
-const choices = computed(() => term.value ? daftarProduk(found.value, tech(term.value)) : { utama: [], lain: [] })
+const choices = computed(() => {
+  if (!term.value || !data.value) return { utama: [], lain: [] }
+  const c = daftarProduk(found.value, tech(term.value))
+  if (!riwayat(term.value)) return c
+  const sama = produkSama(term.value, label.value)
+  return { utama: [label.value, ...c.utama.filter((n) => !sama(n))], lain: c.lain.filter((n) => !sama(n)) }
+})
 const options = computed(() => [...choices.value.utama, ...choices.value.lain])
 const produk = computed({
   get: () => options.value.includes(chosen.value) ? chosen.value : options.value[0] ?? '',
   set: (name) => { chosen.value = name }
 })
-const checked = computed(() => baca(versi.value) && produk.value ? periksa(found.value, produk.value, versi.value) : null)
+// Teknologi utamanya diperiksa ke seluruh riwayat di server. Produk lain hanya ke celah 90 hari terakhir.
+const penuh = computed(() => Boolean(term.value && riwayat(term.value) && produk.value === label.value && batasVersi(versi.value)))
+const lama = ref(null) // jawaban /api/versi, atau { error }
+let tunda, permintaan = 0
+async function muatRiwayat() {
+  const ini = ++permintaan
+  lama.value = null
+  let isi
+  try {
+    const res = await fetch(`/api/versi?${new URLSearchParams({ q: term.value, versi: versi.value.trim() })}`)
+    isi = await res.json()
+  } catch { isi = { error: 'Server tidak bisa dihubungi.' } }
+  if (ini === permintaan) lama.value = isi
+}
+watch([penuh, versi, term], () => {
+  clearTimeout(tunda)
+  permintaan++
+  lama.value = null
+  if (penuh.value) tunda = setTimeout(muatRiwayat, 450) // menunggu sampai selesai mengetik
+})
+// Celah 90 hari terakhir di teknologi utamanya, walau NVD menulis namanya berbeda-beda.
+function periksaUtama(v) {
+  const sama = produkSama(term.value, label.value)
+  const nama = [...new Set(found.value.flatMap((c) => c.rentang.map(([n]) => n)).filter(sama))]
+  const hasil = new Map()
+  for (const c of nama.flatMap((n) => periksa(found.value, n, v))) if (hasil.get(c.id)?.hasil !== 'kena') hasil.set(c.id, c)
+  return [...hasil.values()]
+}
+const menunggu = computed(() => !data.value || (penuh.value && !lama.value))
+const checked = computed(() => {
+  if (!data.value || !baca(versi.value) || !produk.value) return null
+  if (!penuh.value) return periksa(found.value, produk.value, versi.value)
+  if (!lama.value || lama.value.error) return []
+  return gabungRiwayat(lama.value, periksaUtama(versi.value)).sort(urgency)
+})
+// Versi yang disarankan OSV.dev bisa masih kena celah terbaru dari NVD.
+const targetKena = computed(() => lama.value?.target && (lama.value.sisa || periksaUtama(lama.value.target).some((c) => c.hasil === 'kena')))
 const mine = computed(() => checked.value ? `${produk.value} ${versi.value.trim()}` : '')
 const items = computed(() => checked.value ? checked.value.filter((c) => c.hasil !== 'aman') : data.value?.items ?? [])
 const shown = computed(() => items.value.filter((c) => c.about))
@@ -146,21 +190,25 @@ const share = computed(() => whatsapp(buildShare({
 const verdict = computed(() => {
   const d = data.value
   if (!d) return { text: 'Sedang memeriksa', note: 'Biasanya beberapa detik, bisa sampai satu menit kalau NVD sedang sibuk.' }
-  if (d.error) return { text: 'Belum bisa diperiksa', note: d.error }
-  if (!found.value.length) return { text: 'Tidak ada celah yang tercatat', note: 'Dicari dalam 90 hari terakhir. Coba nama lain, misalnya nama vendornya.' }
+  if (menunggu.value) return { text: 'Sedang memeriksa', note: `Mencocokkan ${label.value} ${versi.value.trim()} dengan seluruh riwayat celahnya.` }
+  if (penuh.value && lama.value.error) return { text: 'Belum bisa diperiksa', note: lama.value.error }
+  if (d.error && !penuh.value) return { text: 'Belum bisa diperiksa', note: d.error }
+  if (!found.value.length && !penuh.value) return { text: 'Tidak ada celah yang tercatat', note: options.value.length ? 'Dicari dalam 90 hari terakhir. Tulis versi Anda untuk memeriksa seluruh riwayatnya.' : 'Dicari dalam 90 hari terakhir. Coba nama lain, misalnya nama vendornya.' }
   if (checked.value) {
     const count = (hasil) => checked.value.filter((c) => c.hasil === hasil).length
     const [hit, unsure] = [count('kena'), count('cek')]
     const danger = checked.value.some((c) => c.hasil === 'kena' && c.attack)
     const note = [
       danger && 'Ada yang sudah dipakai menyerang',
+      penuh.value && lama.value.target && `Perbarui ke ${lama.value.target}${targetKena.value ? ', walau versi itu pun masih punya celah' : ''}`,
       hit > 0 && unsure > 0 && `${unsure} lagi perlu dicek manual`,
-      `Dari ${checked.value.length} celah ${produk.value} yang diperiksa${d.since ? `, sejak ${shortDate(time(d.since))}` : ''}`,
-      ...d.warnings
+      penuh.value ? `Diperiksa ke seluruh riwayat celah ${label.value}` : `Dari ${checked.value.length} celah ${produk.value} ${d.since ? `sejak ${shortDate(time(d.since))}` : 'dalam 90 hari terakhir'}. Yang lebih lama belum diperiksa`,
+      ...new Set([...(d.warnings ?? []), ...(penuh.value ? lama.value.warnings : [])]),
+      d.error && penuh.value && 'Celah terbaru dari NVD belum ikut diperiksa'
     ].filter(Boolean).join('. ')
     if (hit) return { danger, text: `${hit} celah mengenai versi Anda`, note }
     if (unsure) return { text: `${unsure} celah perlu dicek manual`, note: `Datanya tidak cukup untuk memastikan. ${note}` }
-    return { text: 'Tidak ada yang mengenai versi Anda', note }
+    return { text: penuh.value ? 'Tidak ada celah tercatat untuk versi Anda' : 'Tidak ada celah baru untuk versi Anda', note }
   }
   const attack = found.value.filter((c) => c.attack).length
   const critical = found.value.filter((c) => c.score >= 9).length
@@ -197,10 +245,11 @@ onMounted(() => {
         <p class="who"><Icon :name="tech(term).icon" />{{ label }}</p>
         <h1><i v-if="verdict.danger" class="dot" />{{ verdict.text }}</h1>
         <p>{{ verdict.note }}</p>
-        <button v-if="data?.error" class="solid" @click="load()">Coba lagi</button>
+        <button v-if="lama?.error" class="solid" @click="muatRiwayat()">Coba lagi</button>
+        <button v-else-if="data?.error" class="solid" @click="load()">Coba lagi</button>
         <Versi v-if="options.length" v-model:produk="produk" v-model:versi="versi" :options="choices" />
-        <p v-if="versi && !checked" class="hint" role="status">Tulis nomornya saja, misalnya 7.23.1.</p>
-        <div v-if="found.length" class="acts">
+        <p v-if="data && versi && !checked" class="hint" role="status">Tulis nomornya saja, misalnya 7.23.1.</p>
+        <div v-if="!menunggu && (found.length || shown.length)" class="acts">
           <Act v-if="shown.length" main icon="copy" @click="ask = shown">Salin untuk AI</Act>
           <Act icon="whatsapp" :href="share">Bagikan</Act>
           <Act v-if="shown.length" icon="printer" @click="report.cetak()">Cetak</Act>
@@ -208,9 +257,9 @@ onMounted(() => {
       </div>
     </header>
 
-    <main v-if="term" :class="{ loading: !data }">
-      <Logo v-if="!data" />
-      <List v-if="items.length" :items="items" :label="label" @ask="(items) => ask = items" />
+    <main v-if="term" :class="{ loading: menunggu }">
+      <Logo v-if="menunggu" />
+      <List v-else-if="items.length" :items="items" :label="label" :urut="Boolean(checked)" @ask="(items) => ask = items" />
     </main>
     <Project v-else-if="project" />
     <main v-else>
@@ -234,7 +283,7 @@ onMounted(() => {
     <footer>
       <details>
         <summary>Data: NVD · CISA KEV · EPSS · OSV.dev <span aria-hidden="true">ⓘ</span></summary>
-        <p>CVE 90 hari terakhir. File proyek diperiksa ke OSV.dev.</p>
+        <p>Hasil pencarian berisi CVE 90 hari terakhir. Cek versi dan file proyek memakai seluruh riwayat di OSV.dev.</p>
         <p lang="en">This product uses the NVD API but is not endorsed or certified by the NVD.</p>
       </details>
       <p class="by" aria-label="Pembuat">
@@ -244,6 +293,6 @@ onMounted(() => {
     </footer>
   </div>
 
-  <Report v-if="shown.length" ref="report" :judul="mine || label" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Nomor', 'Masalah', 'Skor', 'Perbaikan']" :baris="rows" :maks="MAX_REPORT" :terlewat="ranked.slice(MAX_REPORT).filter((c) => c.attack).length" sumber="NVD, CISA KEV, dan FIRST EPSS" />
+  <Report v-if="shown.length" ref="report" :judul="mine || label" :kesimpulan="verdict.text" :catatan="verdict.note" :kolom="['Nomor', 'Masalah', 'Skor', 'Perbaikan']" :baris="rows" :maks="MAX_REPORT" :terlewat="ranked.slice(MAX_REPORT).filter((c) => c.attack).length" :sumber="penuh ? 'OSV.dev, NVD, CISA KEV, dan FIRST EPSS' : 'NVD, CISA KEV, dan FIRST EPSS'" />
   <AskAi :label="label" :items="ask" :total="ask?.length" :mine="mine" @close="ask = null" />
 </template>

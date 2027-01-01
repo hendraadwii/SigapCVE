@@ -75,7 +75,7 @@ onBeforeUnmount(() => media.removeEventListener('change', resize))
           <li v-for="c in rows" :key="c.id">
             <button :aria-pressed="c.id === shown?.id" @click="selected = c.id">
               <strong><i v-if="c.attack" class="dot" />{{ c.judul }}</strong>
-              <span><slot name="info" :c="c"><Score :c="c" /><b v-if="c.attack">Sudah dipakai menyerang</b><span>{{ ago(time(c.published)) }}</span><span v-if="!c.about">hanya menyebut {{ label }}</span><span v-if="c.hasil === 'cek'">Perlu dicek manual</span></slot></span>
+              <span><slot name="info" :c="c"><Score :c="c" /><b v-if="c.attack">Sudah dipakai menyerang</b><span>{{ c.tahun ?? ago(time(c.published)) }}</span><span v-if="!c.about">hanya menyebut {{ label }}</span><span v-if="c.hasil === 'cek'">Perlu dicek manual</span></slot></span>
             </button>
           </li>
         </ul>
