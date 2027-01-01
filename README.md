@@ -2,9 +2,11 @@
 
 <h1 align="center">SigapCVE</h1>
 
-<p align="center">Cek celah keamanan perangkat, bahasa pemrograman, dan aplikasi yang Anda pakai, dalam bahasa Indonesia.</p>
+<p align="center">Cek celah keamanan perangkat, bahasa pemrograman, dan aplikasi yang Anda pakai.</p>
 
 ![Halaman awal SigapCVE](docs/beranda.png)
+
+**[Baca panduan lengkapnya (PDF)](docs/Panduan-SigapCVE.pdf)**
 
 ## Masalah yang diselesaikan
 
@@ -19,7 +21,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 ## Fitur
 
 - **Cek versi.** Tulis versi yang dipakai, lalu yang tampil hanya celah yang mengenai versi itu. Kalau datanya meragukan, ditulis "perlu dicek manual", bukan ditebak. Untuk 50-an teknologi, misalnya nginx, PHP, WordPress, dan Laravel, versinya dicocokkan dengan seluruh riwayat celah di OSV.dev. Produk lain, misalnya MikroTik, dengan CVE 90 hari terakhir.
-- **Ringkasan bahasa Indonesia.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
+- **Ringkasan yang mudah dipahami.** Apa masalahnya, bagaimana cara diserang, apa akibatnya, dan versi perbaikannya.
 - **Yang saya pakai.** Simpan teknologi dan versi yang dipakai, lalu lihat semuanya dalam satu halaman. Celah yang muncul sejak terakhir dilihat ditandai "baru". Tanpa login, daftarnya hanya ada di browser, dan bisa dipindahkan ke perangkat lain lewat tautan.
 - **Periksa file proyek.** Tempel `package.json`, `composer.json`, `requirements.txt`, atau file lock. Yang keluar: library yang bermasalah, versi amannya, dan perintah pembaruannya.
 - **Periksa proyek dari terminal.** Satu perintah membaca kodenya, mengenali teknologi dan versinya, lalu merangkum mana yang masih punya celah. Bisa juga dijalankan oleh AI agent.
@@ -34,7 +36,7 @@ SigapCVE menjawab ketiganya di satu halaman.
 
 | Hasil pengecekan versi | Di HP |
 |---|---|
-| ![Hasil pengecekan Next.js 14.2.24](docs/hasil.png) | <img src="docs/hp.png" alt="Tampilan di HP" width="260"> |
+| ![Hasil pengecekan nginx 1.18.0](docs/hasil.png) | <img src="docs/hp.png" alt="Tampilan di HP" width="260"> |
 
 ## Menjalankan
 
@@ -117,7 +119,7 @@ NVD membatasi 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasil
 | Bulan ini | Skor CVSS 9,0 ke atas |
 | Rutin | Sisanya |
 
-**Ringkasan bahasa Indonesia** disusun di `server/ringkas.js` dari data terstruktur: jenis celah (CWE), vektor CVSS, dan daftar produk. Tidak memakai terjemahan mesin atau AI saat berjalan.
+**Ringkasan celah** disusun di `server/ringkas.js` dari data terstruktur: jenis celah (CWE), vektor CVSS, dan daftar produk. Tidak memakai terjemahan mesin atau AI saat berjalan.
 
 **Pemeriksaan file proyek** membaca file di browser (`src/paket.js`), jadi yang dikirim hanya nama dan versi library. Versi tujuannya diperiksa lagi, supaya tidak menyarankan versi yang ternyata juga punya celah.
 

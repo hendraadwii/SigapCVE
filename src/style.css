@@ -427,7 +427,7 @@ aside { position: sticky; top: 20px; max-height: calc(100vh - 40px); padding: 26
   .result .top { grid-template-columns: auto minmax(0, 1fr) auto; gap: 22px 14px; padding-top: 10px; padding-bottom: 24px; }
   .result .brand { font-size: 0; gap: 0; }
   .list { margin-top: 14px; }
-  .verdict { grid-template-columns: 1fr; }
+  .verdict { grid-template-columns: minmax(0, 1fr); }
   .verdict .acts { grid-template-columns: 1fr 1fr; grid-column: 1; grid-row: auto; margin-top: 10px; }
   .acts .main { grid-column: 1 / -1; }
   footer { flex-direction: column; align-items: center; text-align: center; }
