@@ -66,10 +66,10 @@ npx github:hendraadwii/SigapCVE
 Rangkumannya langsung muncul:
 
 ```text
-Masih ada celah: 7
-  ● jquery 3.3.1         3 celah, sudah dipakai menyerang  → 3.5.0
-    assets/easyui/jquery.min.js
-  ● codeigniter 3.1.11   16 celah, kritis  → 4.4.3
+Masih ada celah: 2
+  jquery 3.3.1        sudah dipakai menyerang  3 celah    → 3.5.0
+    assets/js/jquery.min.js
+  codeigniter 3.1.11  kritis                   16 celah   → 4.4.3
     system/core/CodeIgniter.php
 
 Belum bisa dipastikan: 1

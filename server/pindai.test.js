@@ -58,5 +58,5 @@ test('pindai: file lock didahulukan, node_modules dan .env tidak dibaca', async 
 
 test('rangkum: yang belum pasti tidak dihitung aman', () => {
   const teks = rangkum({ warnings: [], semua: [{ nama: 'a', versi: '1.0.0', status: 'kena', attack: true, celah: [{}], target: '1.0.1', dari: ['x.lock'] }, { nama: 'mysql', versi: '8.0.20', status: 'riset', celah: [] }, { nama: 'b', versi: '1.0.0', status: 'bersih', celah: [] }] }, { judul: 'uji', tanpaVersi: ['php'], warna: false })
-  for (const pola of [/1 sudah dipakai menyerang/, /Masih ada celah: 1\n {2}● a 1\.0\.0/, /→ 1\.0\.1/, /Belum bisa dipastikan: 2\n {2}mysql 8\.0\.20\n {2}php/, /Tidak ada celah tercatat: 1/]) assert.match(teks, pola)
+  for (const pola of [/1 sudah dipakai menyerang/, /Masih ada celah: 1\n {2}a 1\.0\.0 {2}sudah dipakai menyerang/, /→ 1\.0\.1/, /Belum bisa dipastikan: 2\n {2}mysql 8\.0\.20\n {2}php/, /Tidak ada celah tercatat: 1/]) assert.match(teks, pola)
 })

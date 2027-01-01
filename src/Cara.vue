@@ -8,19 +8,21 @@ import { salin } from './salin.js'
 const PERINTAH = 'npx github:hendraadwii/SigapCVE'
 const KALIMAT = 'Baca https://raw.githubusercontent.com/hendraadwii/SigapCVE/main/skills/sigapcve/SKILL.md lalu ikuti petunjuknya untuk memeriksa proyek ini.'
 const TEMUAN = [
-  { nama: 'jquery 3.3.1', ket: 'sudah dipakai menyerang', ke: '3.5.0', warna: 'merah' },
-  { nama: 'codeigniter 3.1.11', ket: 'kritis', ke: '4.4.3', warna: 'merah' },
-  { nama: 'moment 2.29.4', ket: 'sedang', ke: '2.31.0', warna: 'redup' }
+  { nama: 'jquery 3.3.1', dari: 'assets/js/jquery.min.js', ket: 'dipakai menyerang', ke: '3.5.0', warna: 'merah' },
+  { nama: 'codeigniter 3.1.11', dari: 'system/core/CodeIgniter.php', ket: 'kritis', ke: '4.4.3', warna: 'kuning' },
+  { nama: 'moment 2.29.4', dari: 'package-lock.json', ket: 'sedang', ke: '2.31.0', warna: 'redup' }
 ]
+const BERKAS = ['package-lock.json', 'composer.json', 'system/core/CodeIgniter.php', 'assets/js/jquery.min.js', 'docker-compose.yml', 'SQL/data.sql', 'views/home.php', 'php -v']
 // Tiap baris milik satu langkah. ketik: diketik huruf demi huruf. tunggu: logo bergerak dulu, lalu teksnya muncul.
 const CARA = {
   terminal: {
     nama: 'Terminal', salin: PERINTAH,
     langkah: [['Buka terminal di folder proyek', 'Butuh Node.js 22 ke atas.'], ['Jalankan perintah ini'], ['Lihat mana yang harus diperbarui', 'Hanya membaca, kode Anda tidak dikirim.']],
     baris: [
-      { l: 0, ketik: 'cd toko-online', jeda: 500 }, { l: 1, ketik: PERINTAH, jeda: 350 },
+      { l: 0, ketik: 'cd proyek-saya', jeda: 500 }, { l: 1, ketik: PERINTAH, jeda: 350 },
       { l: 2, tunggu: 'Membaca proyek', teks: '35 library dan teknologi diperiksa', jeda: 300 },
-      { l: 2, judul: 'Masih ada celah: 3', jeda: 250 }, ...TEMUAN.map((t) => ({ l: 2, temuan: t, jeda: 320 })), { l: 2, teks: 'Tidak ada celah tercatat: 32' }
+      { l: 2, batang: true, jeda: 700 },
+      { l: 2, judul: 'Masih ada celah: 3', jeda: 250 }, ...TEMUAN.map((t) => ({ l: 2, temuan: t, jeda: 320 })), { l: 2, aman: 'Tidak ada celah tercatat: 32' }
     ]
   },
   agent: {
@@ -29,7 +31,7 @@ const CARA = {
     baris: [
       { l: 0, ketik: 'claude', jeda: 500 }, { l: 1, ketik: KALIMAT, cepat: true, jeda: 350 },
       { l: 2, tunggu: 'Membaca proyek dan menjalankan SigapCVE', teks: 'Ada 3 yang masih punya celah. Paling mendesak jQuery 3.3.1, karena sudah dipakai menyerang. Perbarui ke 3.5.0?', jeda: 900 },
-      { l: 2, ketik: 'ya, perbarui', jeda: 300 }, { l: 2, tunggu: 'Memperbarui, lalu memeriksa ulang', teks: 'jQuery sudah 3.5.0. Tidak ada lagi yang dipakai menyerang.' }
+      { l: 2, ketik: 'ya, perbarui', jeda: 300 }, { l: 2, tunggu: 'Memperbarui, lalu memeriksa ulang', teks: 'Selesai, lalu diperiksa ulang:', jeda: 300 }, { l: 2, aman: 'jquery 3.5.0, tidak ada lagi yang dipakai menyerang' }
     ]
   }
 }
@@ -39,6 +41,7 @@ const cara = computed(() => CARA[mode.value])
 const sampai = ref(-1) // baris terakhir yang sudah tampil
 const huruf = ref(0) // jumlah huruf yang sudah diketik di baris itu
 const menunggu = ref(false)
+const berkas = ref(0) // file yang sedang dibaca di peragaan
 const jalan = ref(false)
 const langkah = ref(0)
 const tersalin = ref(false)
@@ -75,7 +78,11 @@ async function putar(dari = 0) {
     menunggu.value = Boolean(b.tunggu)
     sampai.value = i
     if (b.ketik) for (const n = b.cepat ? 3 : 1; huruf.value < b.ketik.length;) { await jeda(b.cepat ? 24 : 42); huruf.value += n }
-    if (b.tunggu) { await jeda(1900); menunggu.value = false }
+    if (b.tunggu) {
+      for (berkas.value = 0; berkas.value < BERKAS.length - 1; berkas.value++) await jeda(260)
+      await jeda(260)
+      menunggu.value = false
+    }
     await jeda(b.jeda ?? 200)
   }
   jalan.value = false
@@ -118,15 +125,18 @@ onBeforeUnmount(() => { putaran++; pengamat?.disconnect() })
       <p class="sr" role="status">{{ tersalin ? 'Teks sudah disalin' : '' }}</p>
     </div>
 
-    <div ref="kotak" class="layar">
-      <div class="layar-atas"><span>Contoh hasil</span><button type="button" @click="jalan ? selesai() : putar()">{{ jalan ? 'Lewati' : 'Ulangi' }}</button></div>
+    <div ref="kotak" class="layar" :class="{ sibuk: menunggu }">
+      <Logo class="bayang" />
+      <div class="layar-atas"><p class="tab"><span><Icon name="terminal" /></span><span>SigapCVE</span></p><button type="button" @click="jalan ? selesai() : putar()">{{ jalan ? 'Lewati' : 'Ulangi' }}</button></div>
       <!-- Semua baris sudah menempati tempatnya sejak awal, supaya tingginya tidak berubah selama peragaan. -->
       <div class="layar-isi" role="img" :aria-label="`Peragaan: ${cara.langkah.map(([j]) => j).join(', lalu ')}`">
         <div v-for="(b, i) in cara.baris" :key="mode + i" class="baris" :class="{ ada: tampil(i), masuk: !b.ketik }">
           <p v-if="b.ketik" class="ketik"><b>&gt;</b><span>{{ tampil(i) ? terketik(b, i) : '' }}<i v-if="i === sampai && jalan" class="kursor" /><span class="sisa">{{ tampil(i) ? b.ketik.slice(terketik(b, i).length) : b.ketik }}</span></span></p>
           <p v-else-if="b.judul" class="judul">{{ b.judul }}</p>
-          <p v-else-if="b.temuan" class="temuan" :class="b.temuan.warna"><i /><strong>{{ b.temuan.nama }}</strong><span>{{ b.temuan.ket }}</span><em>→ {{ b.temuan.ke }}</em></p>
-          <p v-else class="jawab"><span :class="{ sisa: b.tunggu && i === sampai && menunggu }">{{ b.teks }}</span><span v-if="b.tunggu && i === sampai && menunggu" class="tunggu"><Logo />{{ b.tunggu }}</span></p>
+          <p v-else-if="b.temuan" class="temuan" :class="b.temuan.warna"><strong>{{ b.temuan.nama }}</strong><span>{{ b.temuan.ket }}</span><em>→ {{ b.temuan.ke }}</em><small>{{ b.temuan.dari }}</small></p>
+          <p v-else-if="b.batang" class="batang"><i /><i /><i /><i /></p>
+          <p v-else-if="b.aman" class="aman"><Icon name="check" />{{ b.aman }}</p>
+          <p v-else class="jawab"><span :class="{ sisa: b.tunggu && i === sampai && menunggu }">{{ b.teks }}</span><span v-if="b.tunggu && i === sampai && menunggu" class="tunggu"><Logo /><span>{{ b.tunggu }}<small>{{ BERKAS[berkas] }}</small></span></span></p>
         </div>
       </div>
     </div>
