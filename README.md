@@ -86,7 +86,7 @@ Lalu buka http://127.0.0.1:3000.
 | `npm run api` dan `npm run dev` | Mode pengembangan, di dua terminal |
 | `npm test` | Menjalankan tes |
 
-Pengaturan opsional ada di `.env.example`. Salin menjadi `.env` untuk mengganti port, memakai kunci API NVD, atau menyalakan peringatan Telegram.
+Pengaturan opsional ada di `.env.example`. Salin menjadi `.env` untuk mengganti port atau memakai kunci API NVD.
 
 </details>
 
@@ -125,7 +125,6 @@ Anda yang mana?
 - **Yang saya pakai.** Simpan semua teknologi beserta versinya. Celah yang muncul sejak terakhir dilihat ditandai "baru".
 - **Baru dipakai menyerang.** Teknologi yang paling baru tercatat diserang tampil di halaman awal.
 - **Laporan dan WhatsApp.** Cetak, simpan sebagai PDF, atau kirim ringkasannya ke tim.
-- **Peringatan Telegram,** opsional.
 
 </details>
 
@@ -185,7 +184,6 @@ Aturannya ada di `src/prompt.js`.
 - **File proyek** dibaca di browser (`src/paket.js`), jadi yang dikirim hanya nama dan versi library.
 - **Versi yang disarankan** diperiksa lagi. Kalau versi itu pun masih punya celah, hasilnya menyebutkannya.
 - **Batas NVD** hanya 5 permintaan per 30 detik. Karena itu permintaan diantrekan, hasilnya disimpan 2 jam, dan data lama tetap ditampilkan kalau NVD sedang tidak bisa diakses.
-- **Jumlah kunjungan** muncul di bagian bawah halaman setelah 50. Satu browser dihitung sekali sehari, dan yang disimpan hanya jumlahnya per hari.
 
 </details>
 
@@ -196,6 +194,7 @@ Aturannya ada di `src/prompt.js`.
 
 | Berkas | Isi |
 |---|---|
+| `server/api.js`, `api/index.js` | Menjawab permintaan web, di komputer sendiri dan di Vercel |
 | `server/sources.js` | Mengambil data, antrean, dan cache |
 | `server/lib.js` | Menggabungkan data dan menyaring yang relevan |
 | `server/osv.js`, `server/proyek.js`, `server/riwayat.js` | Memeriksa library dan riwayat celah ke OSV.dev |

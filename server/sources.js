@@ -1,5 +1,7 @@
 // Pengambilan data dari NVD, CISA KEV, dan EPSS, dengan cache di memori.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { attackedIn, enrich, latestAttacked, markRelevance, parseCve } from './lib.js'
 import { CATALOG, tech } from '../src/tech.js'
 
@@ -153,8 +155,11 @@ async function load(term, lastTotal = 0) {
 
 // Hasil disimpan di memori dan di disk, supaya pengecekan ulang tidak menghabiskan jatah NVD.
 const FRESH = 2 * HOUR
+const FRESH_PARTIAL = HOUR / 12 // ada sumber yang gagal, jadi segera dicoba lagi
 const MAX_CACHE = 200
-const DIR = new URL('../data/cache/', import.meta.url)
+// Di Vercel hanya folder sementara yang bisa ditulis, dan pekerjaan setelah jawaban dikirim tidak dijamin selesai.
+const VERCEL = Boolean(process.env.VERCEL)
+const DIR = VERCEL ? pathToFileURL(`${tmpdir()}/sigapcve/`) : new URL('../data/cache/', import.meta.url)
 const file = (term) => new URL(`${encodeURIComponent(term)}.json`, DIR)
 const cache = new Map()
 const running = new Map()
@@ -175,8 +180,7 @@ function refresh(term, old) {
     const data = { ...result, format: FORMAT }
     if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value)
     cache.set(term, data)
-    await mkdir(DIR, { recursive: true })
-    await writeFile(file(term), JSON.stringify(data))
+    await mkdir(DIR, { recursive: true }).then(() => writeFile(file(term), JSON.stringify(data))).catch((err) => console.warn(`Hasil tidak tersimpan di disk: ${err.message}`))
     return data
   }).finally(() => running.delete(term))
   running.set(term, job)
@@ -192,10 +196,10 @@ export async function search(term) {
     const attacks = attackedIn(await recentAttacks().catch(() => []), term)
     if (attacks.some((v) => !old.items.some((c) => c.id === v.id && c.attack))) return refresh(term, old).catch(() => old)
   }
-  if (age < FRESH) return old
+  if (age < (old.warnings.length ? FRESH_PARTIAL : FRESH)) return old
   // Data yang belum terlalu lama langsung dikirim sambil diperbarui di belakang layar.
   const update = refresh(term, old)
-  if (age < 24 * HOUR) {
+  if (age < 24 * HOUR && !VERCEL) {
     update.catch((err) => console.error(`Penyegaran "${term}" gagal: ${err.message}`))
     return old
   }
