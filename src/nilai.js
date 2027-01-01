@@ -1,9 +1,9 @@
-// Penilaian satu versi, dipakai bersama oleh halaman hasil dan "Yang saya pakai" supaya jawabannya selalu sama.
+// Penilaian satu versi, dipakai bersama oleh halaman hasil, "Yang saya pakai", dan terminal supaya jawabannya selalu sama.
 import { shortDate, time } from './cve.js'
 import { urgency } from './prompt.js'
 import { batasVersi, gabungRiwayat, produkSama, riwayat } from './riwayat.js'
 import { tech } from './tech.js'
-import { daftarProduk, periksa } from './versi.js'
+import { cekVersi, daftarProduk, periksa } from './versi.js'
 
 export const tentang = (data) => (data?.items ?? []).filter((c) => c.about)
 
@@ -19,11 +19,13 @@ export function pilihan(term, data) {
 export const pakaiRiwayat = (term, produk, versi) => Boolean(term && riwayat(term) && produk === tech(term).label && batasVersi(versi))
 
 // Celah 90 hari terakhir di teknologi utamanya, walau NVD menulis namanya berbeda-beda.
+// Namanya harus sama persis: "PostgreSQL psqlODBC" dan "Jenkins Git Plugin" punya nomor versi sendiri.
 function periksaUtama(term, items, versi) {
-  const nama = [...new Set(items.flatMap((c) => c.rentang.map(([n]) => n)).filter(produkSama(term, tech(term).label)))]
-  const hasil = new Map()
-  for (const c of nama.flatMap((n) => periksa(items, n, versi))) if (hasil.get(c.id)?.hasil !== 'kena') hasil.set(c.id, c)
-  return [...hasil.values()]
+  const sama = produkSama(term, tech(term).label)
+  return items.flatMap((c) => {
+    const punya = c.rentang.filter(([n]) => sama(n)).flatMap(([, data]) => data)
+    return punya.length ? [{ ...c, hasil: cekVersi(punya, versi) }] : []
+  })
 }
 
 // data: jawaban /api/cves. lama: jawaban /api/versi, hanya untuk yang riwayatnya lengkap.

@@ -1,5 +1,5 @@
 // Rangkuman berwarna untuk dibaca orang di terminal. Versi lengkapnya ada di tulis().
-import { urut } from './cek.js'
+import { jumlah, urut } from './cek.js'
 
 const MAKS = 10
 const bersihkan = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]/g, '')
@@ -20,7 +20,7 @@ export function rangkum({ semua, warnings }, { judul, tanpaVersi = [], gagal = [
     const bahaya = tingkat(x)
     const kode = x.attack || x.berbahaya ? '1;97;41' : ['Kritis', 'Tinggi'].includes(x.severity) ? '30;43' : '7'
     return [
-      `  ${tebal(bersihkan(`${x.nama} ${x.versi}`).padEnd(lebar))}  ${label(kode, bahaya)}${' '.repeat(lebarTingkat - bahaya.length)}  ${`${x.celah.length} celah`.padEnd(9)}${x.target ? `  → ${hijau(x.target)}` : ''}`,
+      `  ${tebal(bersihkan(`${x.nama} ${x.versi}`).padEnd(lebar))}  ${label(kode, bahaya)}${' '.repeat(lebarTingkat - bahaya.length)}  ${`${jumlah(x).pasti} celah`.padEnd(9)}${x.target ? `  → ${hijau(x.target)}` : ''}`,
       x.dari?.length && `    ${redup(bersihkan(x.dari[0]) + (x.dari.length > 1 ? ` dan ${x.dari.length - 1} file lain` : ''))}`
     ].filter(Boolean).join('\n')
   }

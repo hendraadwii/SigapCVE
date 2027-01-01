@@ -15,6 +15,12 @@ test('nilaiVersi: riwayat lengkap digabung dengan celah terbaru', () => {
   assert.match(r.note, /walau versi itu pun masih punya celah/)
 })
 
+test('nilaiVersi: produk lain dari vendor yang sama tidak ikut dihitung', () => {
+  const nilai = (term, label, ...nama) => nilaiVersi({ term, produk: label, versi: '2.0.0', data: data(...nama.map((n, i) => celah(`CVE-${i}`, n, '9.0.0'))), lama: lama() }).kena
+  assert.equal(nilai('postgresql', 'PostgreSQL', 'PostgreSQL', 'PostgreSQL psqlODBC'), 1)
+  assert.equal(nilai('jenkins', 'Jenkins', 'Jenkins', 'Jenkins Git Plugin', 'Jenkins Project Jenkins'), 2)
+})
+
 test('nilaiVersi: gagal tidak pernah terbaca aman', () => {
   const r = nilaiVersi({ term: 'nginx', produk: 'nginx', versi: '1.18.0', data: data(), lama: { error: 'x' } })
   assert.deepEqual([r.text, r.error], ['Belum bisa diperiksa', 'x'])

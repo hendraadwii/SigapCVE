@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { bacaBaris, susun, tulis } from './cek.js'
+import { bacaBaris, jumlah, susun, tulis } from './cek.js'
 
 test('bacaBaris: jenis library, nama berlingkup, dan nama lain teknologi', () => {
   const uji = {
@@ -18,6 +18,13 @@ test('versi yang kurang lengkap tidak dianggap pasti', () => {
 test('susun: yang tidak terbaca dilaporkan', () => {
   const { daftar, gagal } = susun(['nginx@1.18.0', 'tidak-ada.json'])
   assert.deepEqual([daftar.length, gagal.length], [1, 1])
+})
+
+test('jumlah: yang belum pasti dipisah hanya kalau ada yang pasti kena', () => {
+  const celah = [{ id: 'A' }, { id: 'B', ragu: true }]
+  assert.deepEqual(jumlah({ status: 'kena', celah }), { pasti: 1, ragu: 1 })
+  assert.deepEqual(jumlah({ status: 'mungkin', celah }), { pasti: 2, ragu: 0 })
+  assert.match(tulis({ warnings: [], semua: [{ nama: 'php', versi: '8.1', status: 'kena', celah: celah.map((c) => ({ ...c, judul: 'J', sumber: 'x' })) }] }), /php 8\.1: 1 celah, 1 lagi perlu dicek manual/)
 })
 
 test('tulis: yang diserang lebih dulu, dan yang tidak pasti tidak disebut aman', () => {
